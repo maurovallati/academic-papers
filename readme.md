@@ -1,9 +1,8 @@
 # Mauro Vallati — Research Papers
 
-Author versions of papers by [Mauro Vallati](https://www.mvallati.net) (University of Huddersfield)
-on automated planning, knowledge engineering and intelligent transportation systems.
+Author versions of papers by [Mauro Vallati](https://www.mvallati.net) (Manchester Metropolitan University).
 
-Each paper is available as Markdown (easy to read for people and AI tools), PDF and BibTeX.
+Each paper is available as Markdown (easy to read for people and AI tools), with a corresponding (almost correct) BibTeX.
 
 - **[Publication list](publications.md)**: all papers, grouped by type and year
 - **[llms.txt](llms.txt)**: index for AI tools
