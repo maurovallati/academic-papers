@@ -1,6 +1,6 @@
 # Mauro Vallati — Research Papers
 
-Author versions of papers by [Mauro Vallati](https://www.mvallati.net) (Manchester Metropolitan University).
+Author versions of some papers by [Mauro Vallati](https://www.mvallati.net) (Manchester Metropolitan University).
 
 Each paper is available as Markdown (easy to read for people and AI tools), with a corresponding (almost correct) BibTeX.
 
