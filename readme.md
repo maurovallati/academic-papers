@@ -21,4 +21,4 @@ its DOI and full reference are at the top of each `paper.md` and in `paper.bib`.
 
 ## Rights
 Papers are shared under each publisher's self-archiving policy. Copyright stays with the
-authors or publishers as stated in each paper. Please contact us if any file should be removed.
+authors or publishers as stated in each paper. Please contact me if any file should be removed.
