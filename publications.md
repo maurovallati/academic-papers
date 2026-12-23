@@ -100,7 +100,13 @@ Each paper is available as Markdown (easy to read with AI tools), PDF and BibTeX
 
 ### 2017
 
+- **Engineering Knowledge for Automated Planning: Towards a Notion of Quality**. Thomas Leo McCluskey, Tiago Stegun Vaquero, Mauro Vallati. Proceedings of the Knowledge Capture Conference, K-CAP 2017, Austin, TX, USA, December 4-6, 2017. 2017. [Markdown](papers/2017-k-cap-engineering-knowledge-automated-planning-notion/paper.md) · [BibTeX](papers/2017-k-cap-engineering-knowledge-automated-planning-notion/paper.bib) · [DOI](https://doi.org/10.1145/3148011.3148012)
+- **On the Exploitation of Automated Planning for Reducing Machine Tools Energy Consumption between Manufacturing Operations**. Simon Parkinson, Andrew Longstaff, Simon Fletcher, Mauro Vallati, Lukás Chrpa. Proceedings of the Twenty-Seventh International Conference on Automated Planning and Scheduling, ICAPS 2017, Pittsburgh, Pennsylvania, USA, June 18-23, 2017. 2017. [Markdown](papers/2017-icaps-exploitation-automated-planning-reducing-machine/paper.md) · [BibTeX](papers/2017-icaps-exploitation-automated-planning-reducing-machine/paper.bib)
 - **Embedding Automated Planning within Urban Traffic Management Operations**. Thomas Leo McCluskey, Mauro Vallati. Proceedings of the Twenty-Seventh International Conference on Automated Planning and Scheduling, ICAPS 2017, Pittsburgh, Pennsylvania, USA, June 18-23, 2017. 2017. [Markdown](papers/2017-icaps-embedding-automated-planning-within-urban/paper.md) · [BibTeX](papers/2017-icaps-embedding-automated-planning-within-urban/paper.bib)
+### 2016
+
+- **Efficient Macroscopic Urban Traffic Models for Reducing Congestion: A PDDL+ Planning Approach**. Mauro Vallati, Daniele Magazzeni, Bart De Schutter, Lukás Chrpa, Thomas Leo McCluskey. Proceedings of the Thirtieth AAAI Conference on Artificial Intelligence, February 12-17, 2016, Phoenix, Arizona, USA. 2016. [Markdown](papers/2016-aaai-efficient-macroscopic-urban-traffic-models/paper.md) · [BibTeX](papers/2016-aaai-efficient-macroscopic-urban-traffic-models/paper.bib) · [DOI](https://doi.org/10.1609/AAAI.V30I1.10399)
+
 ### 2013
 
 - **Exploring Knowledge Engineering Strategies in Designing and Modelling a Road Traffic Accident Management Domain**. Mohammad Munshi Shahin Shah, Lukás Chrpa, Diane E. Kitchin, Thomas Leo McCluskey, Mauro Vallati. IJCAI 2013, Proceedings of the 23rd International Joint Conference on Artificial Intelligence, Beijing, China, August 3-9, 2013. 2013. [Markdown](papers/2013-ijcai-exploring-knowledge-engineering-strategies-designing/paper.md) · [BibTeX](papers/2013-ijcai-exploring-knowledge-engineering-strategies-designing/paper.bib)

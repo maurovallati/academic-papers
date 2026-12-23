@@ -1,6 +1,6 @@
 # Publications — full text
 
-51 papers. Each one starts with a line of '=' and its citation details.
+54 papers. Each one starts with a line of '=' and its citation details.
 
 ================================================================================
 Title: Sustainability and Willingness to Pay: A Review of Approaches in Urban Mobility and Climate Change Resilience
@@ -50563,3 +50563,1120 @@ Vallati, Mauro, Daniele Magazzeni, Bart De Schutter, Lukás Chrpa, and Thomas Le
 </div>
 
 [^1]: We use positive and negative literals to short-cut $`f = \{\top\}`$ and $`f = \{\bot\}`$
+
+================================================================================
+Title: Efficient Macroscopic Urban Traffic Models for Reducing Congestion: A PDDL+ Planning Approach
+Authors: Mauro Vallati, Daniele Magazzeni, Bart De Schutter, Lukás Chrpa, Thomas Leo McCluskey
+Published in: Proceedings of the Thirtieth AAAI Conference on Artificial Intelligence, February 12-17, 2016, Phoenix, Arizona, USA (2016)
+DOI: https://doi.org/10.1609/AAAI.V30I1.10399
+Version: Author accepted manuscript
+Source: papers/2016-aaai-efficient-macroscopic-urban-traffic-models/paper.md
+================================================================================
+
+> **Author accepted manuscript.** Mauro Vallati, Daniele Magazzeni, Bart De Schutter, Lukás Chrpa, Thomas Leo McCluskey. Efficient Macroscopic Urban Traffic Models for Reducing Congestion: A PDDL+ Planning Approach. Proceedings of the Thirtieth AAAI Conference on Artificial Intelligence, February 12-17, 2016, Phoenix, Arizona, USA, 2016.
+> Published version: https://doi.org/10.1609/AAAI.V30I1.10399
+
+# Efficient Macroscopic Urban Traffic Models for Reducing Congestion: A PDDL+ Planning Approach
+
+Mauro Vallati, Daniele Magazzeni, Bart De Schutter, Lukás Chrpa, Thomas Leo McCluskey
+
+## Abstract
+
+quote The global growth in urbanisation increases the demand for services including road transport infrastructure, presenting challenges in terms of mobility. In this scenario, optimising the exploitation of urban road networks is a pivotal challenge. Existing urban traffic control approaches, based on complex mathematical models, can effectively deal with planned-ahead events, but are not able to cope with unexpected situations –such as roads blocked due to car accidents or weather-related events– because of their huge computational requirements. Therefore, such unexpected situations are mainly dealt with manually, or by exploiting pre-computed policies. Our goal is to show the feasibility of using mixed discrete-continuous planning to deal with unexpected circumstances in urban traffic control. We present a PDDL+ formulation of urban traffic control, where continuous processes are used to model flows of cars, and show how planning can be used to efficiently reduce congestion of specified roads by controlling traffic light green phases. We present simulation results on two networks (one of them considers Manchester city centre) that demonstrate the effectiveness of the approach, compared with fixed-time and reactive techniques. quote
+
+# Introduction
+
+In the 21st Century the world’s population is expected to increase –from 5.9bn in 2013 to 9.6bn by 2100– and to become more urbanised. This huge growth increases the demand for housing, as well as associated utilities and services including transport infrastructure, vehicle parking and public transport.
+
+Current urban traffic control (UTC) techniques help to minimise delay within day to day traffic flows, by providing strategies for traffic light phases, and are very effective in planned or typical conditions. UTC methods follow two main directions: model-based predictive approaches and reactive approaches. The former are based on complex mathematical models, amounting to the solution of thousands of equations. Conversely, reactive approaches –such as SCOOT or SCATS – are based on simple models of traffic within a small cluster of traffic lights, and thus are faster and can adapt to changes of traffic flows in their local area. Both approaches are not designed to work adequately in the face of unplanned exceptional events, such as when roads have been blocked due to car accidents or weather-related events. Model-based predictive approaches are computationally expensive and usually slow to converge, thus requiring up to several hours for providing a strategy to be applied. Conversely, reactive models are extremely quick, but they rely on pre-computed knowledge and very simplified traffic models; therefore, the generated strategies are not so effective.
+
+Whereas there has been a long record of the use of AI techniques in road transportation , there has been little application of AI Planning and Scheduling techniques to UTC. With an adequate description of the world and in particular of valid control actions, however, we conjecture that centralised automated planning techniques can deal with exceptional events and multi-objective optimisation by generating an effective plan for traffic light changes. Recently, the benefits of such planning-based approaches for supporting traffic control have been argued. For instance, Jimoh et al. () introduced the idea of using automated planning in UTC as a planning aid to be used in exceptional circumstances, e.g. in situations where roads within a network of roads become blocked due to some unanticipated incident. However, they assume that each vehicle can be directed by the planner –thus limiting scalability–, and will follow instructions given. Shah et al. () provided a model for dealing with road traffic accident management. A scheduling approach (called SURTRAC) has been proposed by  (). They focused on the exploitation of decentralised scheduling techniques to synchronise a group of traffic light clusters. Each intersection is controlled by a scheduling agent that communicates with neighbours to predict the future traffic demand, and to minimise predicted vehicles waiting time at the traffic signal. The interested reader is referred to a recent survey of planning and scheduling approaches applied to traffic management .
+
+Transport studies often use microscopic models to simulate and validate off-line traffic control techniques . This entails modeling at the individual vehicle level, where each vehicle is a single element. A similar microscopic representation was used in a planning approach to route vehicles to respect air quality limitations in urban networks , utilising a basic STRIPS representation . The exploitation of planning approaches on microscopic models has a number of drawbacks, however, the main one being that it has limited scalability. Also, if centralised planning is used to control individual cars, then this assumes that the position of each vehicle is known by urban traffic authorities, and they can communicate to and control each vehicle’s route.
+
+In order to overcome the aforementioned drawbacks we utilise a *macroscopic simulation model* –that models traffic at the flow level rather than at the single vehicles level– , and encode it using a more expressive language, PDDL+ . PDDL+ has been used in a number of real-world planning applications, see for example , because it enables the system to reason with an explicit model of continuous processes and temporal constraints. The aim of modern urban traffic controls, and leading research in this area (e.g. ), is to minimise the waiting time of cars at traffic signals in day to day conditions. The aim of our system is more regional and strategic: to deal promptly with congested networks caused by exceptional events, by identifying strategies (i.e. temporal plans specifying changes to traffic light green phases through the network) for reducing the congestion of critical roads, and hence restoring the desired state of the network.
+
+This paper’s main contribution is to introduce a planning system that in comparison with traditional urban traffic control strategies within our experiments, deals much more efficiently and effectively with region-wide congestion, where traffic volumes are in excess of 10,000 vehicles during peak hour. To do this, we extend the state-of-the-art PDDL+ planning engine UPMurphi modularly with a novel UTC-targeted heuristic. A further contribution is in the engineering of the domain model: we introduce a token-based approach which is expressive enough to represent a wide range of traffic signal junction types.
+
+# Background
+
+In this section we briefly introduce urban traffic control models and automated planning in mixed discrete-continuous domains.
+
+## Urban Traffic Control Models
+
+Initially, fixed-time controls and then reactive controls were used in urban traffic control. In the former, actions are predefined according to some sort of historical information. In the latter, which includes widely used systems like SCOOT and SCATS, proposed after sensors were introduced, strategies are reactive to the given input from sensors and can control a set of connected intersections. More recently, model-based predictive traffic control approaches have been proposed. They rely on complex mathematical models that can describe the traffic dynamic mechanics of a given traffic network. Well-known examples include the model proposed by () and (). Traffic models are currently exploited in traffic control for predicting the future traffic states, leading to the implementation of model-based traffic control strategies and optimisation .
+
+From a general perspective, there exists three main classes of traffic models: microscopic, macroscopic and mesoscopic models . Microscopic models are usually very detailed, and describe every vehicle individually; they are mostly used for modelling small portions of larger networks. Macroscopic models are able to handle larger areas, at the price of a higher level of abstraction: the average behaviour of groups of vehicles (or flows) is considered. Mesoscopic models combine properties of the aforementioned models.
+
+In this work, in order to overcome the limits of previously introduced STRIPS-based planning approaches and to effectively handle unexpected traffic conditions, we focus on macroscopic models. Particularly, for modelling urban traffic in PDDL+ we take inspiration from the well-known “Simplified Model” (S-model) .
+
+## PDDL+ Planning
+
+PDDL+  is an extension of the standard planning domain modelling language, PDDL, to model mixed discrete-continuous domains. In addition to instantaneous and durative actions, PDDL+ introduces *continuous processes* and *exogenous events*, that are triggered by changes in the environment. Processes are used to model continuous change, and therefore are well suited in this context to model *flows* of vehicles. An example of process is shown in Figure <a href="#pddl:ex" data-reference-type="ref" data-reference="pddl:ex">2</a>, where the process *FlowGreen* is used to model the flow of vehicles in each intersection when the traffic light is green. Note that the continuous effects
+
+<div class="scriptsize">
+
+    (increase (queue ?r2) (* #t (flow ?r1 ?r2 ?i)))
+    (decrease (queue ?r1) (* #t (flow ?r1 ?r2 ?i)))
+
+</div>
+
+are used to model transition of vehicles from one road to another at the intersection at a specified flow rate.
+
+Figure <a href="#pddl:ex" data-reference-type="ref" data-reference="pddl:ex">2</a> also shows an example of an event, *MaxGreenReached* which is used to switch tokens at intersections, and is triggered *as soon as* the green time threshold is reached. The use of PDDL+ proved to be very suitable for modelling the traffic control scenario, as described in the next section.
+
+# PDDL+ Formulation
+
+In this section we introduce the model that is the basis of the PDDL+ representation of urban traffic control problem.
+
+A region of the *road network* can be represented by a directed graph, where edges stand for *road sections* and vertices stand for either *intersections, entry or exit points*. Intuitively, vehicles enter the network in entry points, and leave the network from exit points. Each road section has a given maximum *capacity*, i.e. the maximum number of vehicles it can serve, and *congestion* threshold, i.e., the upper bound of the number of vehicles that allows fluent traffic flow. The current number of vehicles of a road section is denoted as a *queue*. Intersections are controlled by traffic lights. Traffic in intersections is distributed by *flow rates* that are defined between each couple of road sections. Given two road sections $`r_x`$, $`r_y`$, and an intersection $`i`$ such that $`r_x`$ is an incoming road section to the intersection $`i`$ and $`r_y`$ is an outgoing road section from $`i`$. Flow rates stand for the number of vehicles that leave $`r_x`$, pass through $`i`$ and enter $`r_y`$ per time unit. For the sake of simplicity, we assume that vehicles going in the same direction move into the correct lane, thus not blocking other vehicles going in the different directions.
+
+<figure id="fig:example" data-latex-placement="t">
+<div class="center">
+<span class="image placeholder" data-original-image-src="example" data-original-image-title=""></span>
+</div>
+<figcaption>A road network with two intersections (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>1</mn></msub><mo>,</mo><msub><mi>J</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">J_1,J_2</annotation></semantics></math>) and eleven road sections. Arrows indicate how traffic can flow into and out from the road<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mn>10</mn></msub><annotation encoding="application/x-tex">_{10}</annotation></semantics></math> section.</figcaption>
+</figure>
+
+Figure <a href="#fig:example" data-reference-type="ref" data-reference="fig:example">1</a> shows an example of a road network with two intersections ($`J_1,J_2`$) and eleven road sections. Arrows show the flows of the incoming and outgoing traffic for the road$`_{10}`$ section. Vehicles can leave the road$`_{10}`$ section in three different directions (road$`_5`$, road$`_7`$ and road$`_9`$). If the flow rate between road$`_{10}`$ and road$`_7`$ (through the intersection $`J_2`$) is of 2 vehicles per time unit, and 1 vehicle per time unit for the other directions, and the traffic lights are set to green for all the directions, then in one time unit the number of vehicles in the road$`_{10}`$ section decreases by 4, while the number of vehicles in the road$`_{7}`$ section increases by 2 and in the road$`_{5}`$ and road$`_9`$ sections by 1 each.
+
+For controlling traffic lights in intersections we designed a *token*-based approach. Each intersection has an associated token. According to its value, one (or more) traffic lights are allowed to turn green, while the others must be red. Clearly, traffic lights that are turned green by the same token value must not be in conflicting directions. It is worth noting that the designed token-based approach, in conjunction with the use of flows, is very expressive, and allows to describe a wide range of traffic light configurations –from traffic lights controlling specific lanes only, to traffic lights controlling different road sections at the same time– regardless of the number of traffic lights of the intersection. For each intersection, the *minimum* and *maximum* time between a change of value of the token is specified. This range controls, implicitly, the green phase minimum and maximum length for traffic lights of a given intersection.
+
+Intersections are regulated using the following PDDL+ constructs:
+
+- An action *SwitchTrafficSignal(i,t)* is used by the planner for changing token $`t`$ in intersection $`i`$ if the minimum green time of $`t`$ has been reached. This action is the “tool” allowing the planner to affect the traffic flows.
+
+- An event *MaxGreenReached(i,t)* is triggered when token $`t`$ in intersection $`i`$ reaches the maximum green time. The event changes token $`t`$ (in the same way as the *switchTrafficSignal* action does).
+
+- A process *KeepGreen(r,i,t)* is used for “keeping” the traffic light of road section $`r`$ on intersection $`i`$ set to green, and measuring the time the green light is on. This process is activated when the token $`t`$ is given to the aforementioned traffic light, and automatically stops when the green time has reached the maximum allowed value, or the token has been passed by using the *SwitchTrafficSignal* action.
+
+- A process *FlowGreen(r1,r2,i,t)* is activated when the *KeepGreen(r1,i,t)* process is active. It is used for moving vehicles from road *r1* to road *r2* through intersection $`i`$ at the given flow rate. If there is no vehicle on *r1*, or *r2* is full (i.e., the number of the vehicles is the same as the capacity of *r2*), the *FlowGreen* process is stopped.
+
+Figure <a href="#pddl:ex" data-reference-type="ref" data-reference="pddl:ex">2</a> shows the PDDL+ encoding of the *SwitchTrafficSignal* action, the *MaxGreenReached* event and the *FlowGreen* process.
+
+<figure id="pddl:ex" data-latex-placement="t">
+<pre><code>(:action SwitchTrafficSignal
+    :parameters (?i - intersection)
+    :precondition 
+        (&gt;= (greenTime ?i) (minGreenTime ?i))
+    :effect (and 
+        (increase (token ?i) (tokenAdd ?i))
+        (assign (greenTime ?i) 0)))
+
+(:process FlowGreen
+ :parameters (?r1 ?r2 - road ?i - intersection)
+ :precondition (and  
+       (= (token ?i) (tokenvalue ?r1 ?i))
+       (&gt;= (queue ?r1) (flow ?r1 ?r2 ?i)) 
+       (&lt;= (queue ?r2) (- (max_queue ?r2) (flow ?r1 ?r2 ?i))
+       (&lt;= (greentime ?i) (maxgreentime ?i)))
+:effect (and
+       (increase (queue ?r2) (* #t (flow ?r1 ?r2 ?i)))
+       (decrease (queue ?r1) (* #t (flow ?r1 ?r2 ?i)))))
+       
+(:event MaxGreenReached
+ :parameters (?i - intersection)
+ :precondition (and 
+       (&gt;= (greentime ?i) (maxgreentime ?i))
+       (&lt; (token ?i) (maxtoken ?i)))
+ :effect (and
+       (assign (greentime ?i) 0)
+       (increase (token ?i) (tokenAdd ?i)))</code></pre>
+<figcaption><span id="pddl:ex" data-label="pddl:ex"></span> Part of PDDL+ encoding of the UTC domain.</figcaption>
+</figure>
+
+Each entry point of the road network has a corresponding buffer. Vehicles that are going to enter the network are firstly added to the corresponding buffer. As soon as the road section connected to the entry point is not full, an event *releaseCar(r,b)* is triggered for moving vehicles from buffer $`b`$ to road section $`r`$. Situations where vehicles are exiting the road network are handled by considering road sections that lead to exit points to have infinite capacity.
+
+A planning problem is specified by a road network (including road capacities, tokens, minimum and maximum green times, etc.), which captures the static part of the problem, and by the queue length of each road section, initial token values and numbers of vehicles and frequency of their appearance in entry points, which captures the dynamic part of the problem. Timed Initial Literals are used to represent situations when vehicles are ready to enter the network later. For example, $`35`$ vehicles are ready to enter the network at the entry point (buffer) $`entry1`$ at time $`5`$. Then, in PDDL+ we represent it as `(at 5 (= (cars-ready entry1) 35))`.
+
+Given a traffic planning problem, the goal is specified in terms of road sections that are required to be not congested as soon as possible. For instance, given the example shown in Figure <a href="#fig:example" data-reference-type="ref" data-reference="fig:example">1</a>, it can be required to reduce the congestion of road section $`road10`$; therefore, the goal would be described as `(< (queue road10) (congested road10))`.
+
+It should be noted that with regards to the typical optimisation target used by traffic light controllers, i.e. minimise average delay of vehicles in the network, the proposed approach provides a wider range of possibilities. For instance, it allows to prioritise flows from specific roads, e.g. known network bottlenecks, or to maximise traffic flows in some directions. Also, a goal in which queues of all the network road sections have to be reduced, corresponds to minimise the average delay.
+
+# Forward Heuristic Search for UTC
+
+The UPMurphi planning system has been used for solving urban traffic control problems encoded using the PDDL+ formulation described in the previous section. UPMurphi is a forward search planner that deals with continuous processes using the *Discretise and Validate* approach, where the continuous model is initially discretised, then solved, and finally the found solution is validated against the original continuous model. If the solution is not valid, the discretisation is refined and the process iterates. Among other features, UPMurphi allows one to easily add constraints on the applicability of the actions (in order to prune the state space at the design phase), and to plug in new heuristics, that might be best tailored for a given class of problems. We exploited these two features and designed a specialised forward heuristic search that is well suited for the UTC domain. It can be efficiently used with any UTC problem, i.e., to handle different traffic scenarios and different urban networks.
+
+In this model, the state explosion is caused by the *SwitchTrafficSignal(i,t)* action, that modifies token $`t`$ at intersection $`i`$, and so changes vehicle flows by stopping the green phase of the currently active traffic light(s). The problem specifications already limit the applicability of this action to when token $`t`$ has not been modified since a *minimumGreenTime* amount of time. Furthermore, for each road section $`r_j`$ controlled by the traffic lights that will be turned red as the effect of the action, we added the following precondition(s) ($`q(r_j)`$ and $`cap(r_j`$) stand for queue and capacity of $`r_j`$ respectively):
+``` math
+q(r_j)<cap(r_j)\cdot\alpha
+```
+The purpose of these constraints is to consider stopping flow(s) coming from roads sections only when the corresponding queues are not too long. Similar constraints are considered by commonly used reactive approaches, that take into account the number of vehicles queued at the considered intersection in order to minimise delays. $`\alpha`$ is used to limit the size of the state space for the planner. Higher values for $`\alpha`$ give more flexibility to the planner, and possibly lead to find better solutions, at the cost of longer runtimes. We empirically found a good value to be $`\alpha=0.2`$, as no significant improvements on the found solutions were observed with greater values.
+
+The heuristic we devised is automatically extracted from the problem description, and it is based on relaxing the constraints that vehicles can leave a road only when the corresponding traffic signal is green. Formally, we have:
+``` math
+f(s)=\sum_{r_i\in G} (q_s(r_i)/leave(r_i))
+```
+where $`r_i\in G`$ are the road sections specified in the planning task goal (for which we want to reduce the flow under a given threshold), $`q_s(r_i)`$ is the current queue length on road section $`r_i`$ and $`leave(r_i)`$ represents the total flow of vehicles that can leave road section $`r_i`$ (abstracting from the status of the traffic signals).
+
+# Experimental Evaluation
+
+The aim of the experimental evaluation is to test whether the proposed planning-based approach can efficiently and effectively provide plans for minimising the time required to reduce the saturation of critical roads in urban networks. As previously mentioned, the proposed PDDL+ models are designed for planning at a macroscopic level, i.e. the planner deals with flows of vehicles rather than with single vehicles.
+
+In order to assess the usefulness of the proposed planning-based approach, we compared its performance with two different techniques: the well-known *fixed-time* strategy and an *isolated traffic-responsive* strategy (hereinafter, reactive) . In the former, that is commonly used as baseline for testing urban traffic control approaches, the green time length of each traffic light is set once and does not change over time. In other words, regardless of the state of the network, green time lengths are fixed. In the reactive approach, each intersection is controlled separately. Given an intersection $`J_i`$ and an active traffic light controlling the traffic flow from the incoming road section $`r_m`$, this technique switches the active traffic light if the $`minimal`$ green time has been reached and if there is a queue on another incoming road section $`r_n`$ that is longer than a given threshold. In essence, the reactive approach tries to distribute green time between traffic lights of the same intersection, favouring those that mostly need it in order to quickly shorten their queue. We did not consider *coordinated* reactive approaches, since they rely on a large amount of knowledge extracted from historical data . This allows them to effectively deal with typical traffic situations, but that can possibly reduce their ability to cope with unprecedented conditions. It should be noted that we did not compare against a model-based predictive approaches because, as stated in the Introduction, although they are able to globally consider a network, they are computationally expensive, and therefore not suitable to be used in real-time to cope with unexpected events.
+
+UPMurphi –enhanced with the previously described heuristic– has been used for generating plans. The planner has been run on a system equipped with 2.5 Ghz Intel Core 2 Quad Processors, 4 GB of RAM and Linux operating system. The plans derived by using fixed-time and reactive strategies have been generated by some specifically developed python scripts: their execution CPU-time is negligible.
+
+The generated plans have firstly been validated using the well-known VAL tool . This was done in order to check their correctness with regards to the designed PDDL+ model, and also to test the presence of flaws in the model. After the first validation, plans have been tested using the traffic simulation tool SUMO (ver 0.23). The exploitation of traffic simulators allows to verify the effectiveness of both plans and models, by actually simulating their execution using realistic physics.
+
+## Scenarios
+
+<figure id="fig:scenA" data-latex-placement="t">
+<div class="center">
+<span class="image placeholder" data-original-image-src="net1" data-original-image-title=""></span>
+</div>
+<figcaption>The A scenario, taken from <span class="citation" data-cites="lin14"></span>. This network includes three intersections, eight entry and eight exit points (O1–O8), and twenty road sections (R1–R20).</figcaption>
+</figure>
+
+The experimental evaluation focuses on two urban road networks, shown in Figures <a href="#fig:scenA" data-reference-type="ref" data-reference="fig:scenA">3</a> and <a href="#fig:scenB" data-reference-type="ref" data-reference="fig:scenB">4</a>. The first network (Figure <a href="#fig:scenA" data-reference-type="ref" data-reference="fig:scenA">3</a>) includes three intersections and eight entry/exit points; a similar network has been already used for evaluating a number of model predictive controls for urban traffic, see e.g. . Each road section has three lanes, corresponding to three different directions vehicles can take. Given a road, one third of the traffic follows each direction. In this scenario we simulated cases in which the main flows of vehicles have to navigate the network from East to West. We considered approximately 600 vehicles over the simulation period. Most of them are already in the network at the initial state; approximately 150 new vehicles progressively enter the network from East and North entry points, as soon as the maximum capacity of roads section allows that. The goal is to unsaturate $`R4`$, which is the bottleneck of the network due to its length. Hereinafter we will refer to this scenario as scenario A.
+
+The second network is shown in Figure <a href="#fig:scenB" data-reference-type="ref" data-reference="fig:scenB">4</a>. It represents a large section of the Manchester (UK) urban area. Specifically, it simulates what happened in August 2015, when a section of the ring road had to be closed because of a large hole due to heavy rainfall. [^1] As a consequence, the traffic that usually flows through the ring road has to pass through part of the city centre, which is already saturated by the usual passing-through traffic. This network has been selected in order to check the scalability of the proposed approach on large networks that involve a significant number of vehicles. In our experiments we populated this scenario with 11,000 vehicles. 3,000 of them are already in the network, and represent the usual city centre traffic out of peak hours. 8,000 vehicles access the network from the ring road entry points and can leave the network through the two exit points located in the North of the map. The goal is to reduce as quickly as possible the queues on roads connected to entry points, to a few hundreds of cars. In the rest of this section, this scenario will be referred to as scenario B.
+
+It should be noted that our experimental analysis is focused on testing the resilience of the system, by using saturated networks as initial states, i.e. when in every intersection the vehicle queues on (some) roads cannot be dissolved completely at the end of the following green phase. Such situations are the most complex to deal with, and a poor control strategy will quickly lead to very long queues, filled roads sections, and blocked intersections, with a significant impact on traveller delay. Furthermore, scenarios in which networks are not saturated are not so interesting as they can be handled by human traffic experts or by reactive approaches.
+
+## Results
+
+<figure id="fig:scenB" data-latex-placement="t">
+<div class="center">
+<span class="image placeholder" data-original-image-src="man" data-original-image-title=""></span>
+</div>
+<figcaption>The considered scenario B. It represents a section of the Manchester urban area. Modelled roads are shown in blue. Part of the ring road (crossed out) is blocked. Incoming traffic flows enter the network from entry points (green) and have to reach exit points (yellow).</figcaption>
+</figure>
+
+In our models, one time step corresponds to approximately five real-world seconds. In scenario A, green time lengths range between 4 and 20 time steps (20 to 100 seconds). In scenario B we increased the range between 5 and 40 time steps, for amplifying the impact of traffic light controllers.
+
+In order to obtain a good overview of the performance of fixed-time and reactive approaches, we considered different configurations. For fixed-time, we consider green phase times ranging from the minimum to the maximum available lengths. The reactive approach strongly depends on the threshold value used for reacting to a “long” queue: such threshold has been expressed as percentage of the road that is full. A value of 100% (0%) indicates that the approach reacts only when the road is completely full (empty). In our experiments we run the reactive approach by considering threshold values in the range 0.1%-100.0%, thus testing a wide range of different reactivity levels.
+
+The upper part of Table <a href="#tab:res" data-reference-type="ref" data-reference="tab:res">1</a> shows the results of this experimental analysis on scenarios A and B. Results are shown in terms of time steps (maximum and minimum) required by the three approaches for reaching a state in which the goal is satisfied. Remarkably, the proposed approach is able to effectively control traffic light phases in order to minimise the time required to achieve goals. Unsurprisingly, the reactive approach is able to provide better quality as well as a wider range of solutions than the fixed-time approach. Nonetheless, provided plans are still significantly longer than those obtained by exploiting the PDDL+ approach.
+
+In order to investigate how the performance of the considered approaches are affected by different levels of network saturation, we generated three different configurations of the scenario B: B.1, in which incoming traffic flows are reduced by half; B.2, where initially no vehicles are in the network; and B.3, that mixes B.1 and B.2. Unsurprisingly, results shown in Table <a href="#tab:res" data-reference-type="ref" data-reference="tab:res">1</a> indicate that in case of very low traffic congestion, reactive approaches can be very effective. On the other hand, the proposed PDDL+ approach allows to generate better quality plans in both B.1 and B.2 scenarios, where the network is not congested yet, but poor traffic light strategies quickly lead to critical intersections saturation.
+
+| **Scenario** | **PDDL+** | **FixedT**  | **Reactive** |
+|:-------------|:---------:|:-----------:|:------------:|
+| A            |    25     |   78 – 82   |   55 – 78    |
+| B            |   3842    | 5983 – 6281 | 4650 – 6286  |
+| B.1          |    310    | 2167 – 2774 | 1905 – 2766  |
+| B.2          |    686    | 3631 – 3787 | 1515 – 3728  |
+| B.3          |    190    | 1171 – 2017 |  124 – 1968  |
+
+Quality, in terms of time steps required to achieve a state in which the goal condition is solved, of plans generated by the proposed PDDL+-based approach, a fixed-time technique (FixedT) and a purely reactive approach (Reactive), in the considered scenarios. For the fixed-time (reactive) approach results are shown in terms of minimum–maximum plan quality, according to the different green phases (thresholds) used. One time step corresponds to approximately 5 real-world seconds. {#tab:res}
+
+The results shown in Table <a href="#tab:res" data-reference-type="ref" data-reference="tab:res">1</a> have been validated by using SUMO. The validation confirms that plans provided by the PDDL+ approach allow to reach goals set for scenarios A and B in a significantly shorter time than plans generated by using the other approaches. In a nutshell, SUMO-validated plans tend to take around 2-3 times longer to execute than predicted for all the tested approaches. This is because some elements (e.g., vehicle acceleration and brake time) are not considered in the models.
+
+In urban traffic control applications it is of pivotal importance that effective plans are provided quickly, in order to tackle unexpected issues as soon as possible. The proposed approach is able to solve scenario A in less than 2 CPU-time seconds; scenario B requires at most 20 CPU-time seconds, while B.1–B.3 are solved in less than 5 CPU-time seconds.
+
+## Discussion
+
+The experiments demonstrate the extent to which our approach is able to efficiently control traffic lights phases in order to cope with unexpected traffic conditions, and hence demonstrates its potential for increasing the resilience of network management. It should be noted that the proposed PDDL+ model can be extended in order to enlarge the set of potential UTC interventions modelled. For instance, an extended model can allow the planner to modify the order in which traffic lights are activated around a junction; or it could incorporate a model (utilising historical data) of the effects of using variable-message signs on traffic flows.
+
+One of the main challenges in urban traffic control is to efficiently deal with saturated traffic and/or full networks. As shown in our experimental analysis, fixed-time and reactive approaches can quickly provide plans for underused networks, but they can not effectively handle saturated conditions. For this reason, the proposed approach has been designed for focusing on saturated networks. This also allows to simplify the model for increasing efficiency; for instance in saturated conditions vehicles are mostly moving extremely slowly on average or even stationary, thus very accurate speed models are not needed.
+
+In its current form, the proposed PDDL+ approach operates as an open loop controller: the planner is used to predict and then control the evolution of traffic flows in the network. Nevertheless, given the low runtime, it can be integrated as a component of a closed loop control system by including monitoring. If the state of the network significantly differs from the planner’s prediction, then the speed of the planner enables a re-planning approach to be adopted.
+
+The performed experimental analysis demonstrated that the proposed approach can handle 11,000 vehicles: this is comparable to one-hour traffic flow of the rush hours traffic of a medium-sized European city. In order to efficiently increase the size of traffic flows involved, a continuous planning approach can be exploited. This direction will be investigated in our future work, in collaboration with our industrial partners.
+
+Finally, it is worth noting that the proposed PDDL+ approach does not require any additional knowledge about traffic dynamics in the considered network. It is capable of generating effective plans with unexpected traffic conditions by considering the structure of the network and the current traffic condition. This extends its applicability to urban areas where sensors have been only recently introduced, and where other approaches would show low performance. Nonetheless, whether available, historical data knowledge can be easily encoded.
+
+# Conclusion
+
+In this paper we proposed a PDDL+ encoding of the urban traffic control problem, where traffic green phases can be controlled by a planner for reducing network congestion, and we designed a forward heuristic search in order to improve the performance of existing state-of-the-art planners. The performed experimental analysis shows that the proposed approach can effectively cope with unexpected traffic conditions. For the future, we propose to further validate our solution in collaboration with our industrial partners. We are also interested in extending the PDDL+ model for considering other traffic control actions, such as variable-message signs for route guidance or variable speed limits.
+
+**Acknowledgements** Partial support for this resarch was obtained from UK grants EPSRC EP/J011991/1, NERC NE/N007239/1 and COST Action TUD1102.
+
+[^1]: www.bbc.co.uk/news/uk-england-manchester-33929490
+
+================================================================================
+Title: On the Exploitation of Automated Planning for Reducing Machine Tools Energy Consumption between Manufacturing Operations
+Authors: Simon Parkinson, Andrew Longstaff, Simon Fletcher, Mauro Vallati, Lukás Chrpa
+Published in: Proceedings of the Twenty-Seventh International Conference on Automated Planning and Scheduling, ICAPS 2017, Pittsburgh, Pennsylvania, USA, June 18-23, 2017 (2017)
+Version: Author accepted manuscript
+Source: papers/2017-icaps-exploitation-automated-planning-reducing-machine/paper.md
+================================================================================
+
+> **Author accepted manuscript.** Simon Parkinson, Andrew Longstaff, Simon Fletcher, Mauro Vallati, Lukás Chrpa. On the Exploitation of Automated Planning for Reducing Machine Tools Energy Consumption between Manufacturing Operations. Proceedings of the Twenty-Seventh International Conference on Automated Planning and Scheduling, ICAPS 2017, Pittsburgh, Pennsylvania, USA, June 18-23, 2017, 2017.
+
+# On the Exploitation of Automated Planning for Reducing Machine Tools Energy Consumption between Manufacturing Operations
+
+Simon Parkinson, Andrew Longstaff, Simon Fletcher, Mauro Vallati, Lukás Chrpa
+
+## Abstract
+
+quote There has recently been an increased emphasis on reducing energy consumption in manufacturing, driven by the fluctuations in energy costs and the growing importance given to environmental impact of manufactured goods. Lots of attention has been given to the reduction of machine tools energy consumption, as they require large amounts of energy to perform manufacturing tasks. One area that has received relatively little interest, yet could harness great potential, is reducing energy consumption by planning machine activities between manufacturing operations, while the machine is not in use. The intuitive option –which is currently exploited in manufacturing– is to leave the machine in a normal operating state in anticipation of the next manufacturing job. However, this is far from optimal due to the thermal deformation phenomenon, which usually require an energy-intensive warm-up cycle in order to bring all the components (e.g. spindle motor) into a suitable (stable) state for actual machining. Evidently, the use of this strategy comes with the associated commercial and environmental repercussions. In this paper, we investigate the exploitability of automated planning techniques for planning machine activities between manufacturing operations. We present a PDDL 2.2 formulation of the task that considers energy consumption, thermal deformation, and accuracy. We then demonstrate the effectiveness of the proposed approach using a case study which considers real-world data. quote
+
+# Introduction
+
+Machine tools are complex mechantronic system used in both subtractive and additive manufacturing. Much of their performance is due to their mechanical rigidity. Machine tools come in a large variety of sizes and configurations, but a common feature is their ability to position their tool in a three-dimensional space relative to the workpiece either to remove (cut, grind, etc.) or add material. Accuracy is often a primary commercial driver in the advancement of machine tools for precision, high-value manufacturing to micrometre-level tolerances. However, maintaining such high levels of accuracy requires strict control of the many factors which can cause a change in accuracy. For example, the effect of temperature change on the machine’s structure can have a dramatic impact on the accuracy of the tool.
+
+Energy efficiency is also becoming an increasingly important factor in machine tool development both to reduce manufacturing costs (Draganescu et al. 2003; Diaz et al. 2011), as well as reducing environmental impact (Diaz et al. 2010).
+
+The use of machine tools has been identified as the largest consumer of energy *during* the manufacturing of parts. It has been established that machine tools use 63% of the total energy required to manufacture a part (Hesselbach and Herrmann 2011). Additionally, energy consumption occupies over 20% of the operating costs of machine tools per year, in excess of £10,000 for a medium-sized manufacturer. Many researchers have investigated the potential of reducing energy consumption during the manufacturing process itself (Vijayaraghavan and Dornfeld 2010; Liu et al. 2014a, 2015; Diaz et al. 2011).These works have largely been motivated by the fact that large forces are required to cut material, and any reduction at this stage can therefore be significant. Furthermore, researchers have studied the Job Shop scheduling problem to reduce energy consumption and improve manufacturing throughput (Fang et al. 2013). However, such approaches often ignore the relationship between energy consumption, thermal deformation and the machine tool’s accuracy. This is of significance as the desire to improve machining capabilities to a sub-micron level cannot be achieved without thorough thermal analysis.
+
+One area that has received less attention is the consumption of energy *between* manufacturing operations, when the machine is not actively working on a piece, and is therefore nominally idle. In the first instance it may appear that if the machine is idle it will consume no energy. On the contrary, many electrical components of a machine tool will continue to use energy. Furthermore, once the machine is required to operate again, an energy-intensive warm-up cycle is usually required to bring all the subsystems (e.g., spindle motor) into a suitable (stable) state for actual machining. However, a warm-up cycle will only be necessary should the heat-generating subsystem and surrounding structure decrease below an identified temperature. Currently, machine activities between manufacturing operations are not planned, i.e. machines are left on idle, and warm-up cycles are performed before the next operation. This creates an interesting possibility for automated planning. It can automatically decide to keep some of the machine subsystems active, at a reduced level, to generate sufficient heat to maintain the thermal stability of the machine tool’s structure and remove the need for a warm-up cycle, thus reducing the overall energy consumption. The number of electrical subsystems, the different operational levels, the current state of the machine tool, and the required initial state of the next manufacturing operation make it challenging to consider all possible options and minimise energy consumption whilst maintaining a desired level of accuracy, that allows the machine tool to effectively starts the next operation.
+
+Although planning techniques have not yet been exploited for planning machine activities between manufacturing operations, previous works (see, e.g.,  (Parkinson, A. Longstaff, et al. 2012; Parkinson, A. P. Longstaff, et al. 2012)) demonstrated the potential of using automated planning for optimising different aspects of using machine tools. Remarkably, many researchers have studied the impact of temperature change on the machine’s structure (Creighton et al. 2010; Eberspächer et al. 2015), as well as energy consumption (Peng and Xu 2014; Abele et al. 2011). Other recent work also includes modelling machine tool energy performance (Frigerio et al. 2013; Jeon and Prabhu 2013) and the relationship between energy consumption and temperature generation (Li and Kara 2011; Li et al. 2013; <span class="nocase">Mayr et al.</span> 2012). Work has also been conducted on using scheduling techniques for manufacturing job which does take some consideration to energy consumption (Wang et al. 2015).
+
+In this work we investigate the use of AI planning for performing the interval planning task. Specifically, we engineer a PDDL 2.2 planning domain model that takes into consideration the relation between temperature, energy consumption and accuracy. We then demonstrate the effectiveness of the planning-based approach using real-world case studies. Generated plans have been validated by human experts, and their feasibility assessed using the actual manufacturing tools.
+
+# Background
+
+In this section, we motivate the importance of considering interval activity, and briefly introduce the language used for encoding the domain model.
+
+## Importance of Interval Activity
+
+<figure id="fig:example" data-latex-placement="t">
+
+<figcaption>Illustrating how the machine tool energy consumption, structural temperature, and accuracy is changing during manufacturing and interval periods.</figcaption>
+</figure>
+
+Figure <a href="#fig:example" data-reference-type="ref" data-reference="fig:example">1</a> (coloured) provides a graphical illustration of two manufacturing operations with an interval between. The figure illustrates the relationship between increasing energy consumption (green), heat generation (red), and increasing machine error (blue) through a simplified representation. Note that although the figure is for illustration purposes, the data is a realistic, if simplified, representation of what occurs. In the figure, it can first be seen that energy consumption is at its lowest when the machine is idle, and its highest when a new manufacturing job is started. This is because a dedicated warm-up cycle is required to stabilise the machine’s structure, stabilise the machine error and avoid thermal change during manufacturing. It is then noticeable in the figure that as the energy consumption increases, so does the temperature of the machine’s structure. The final relationship presented is that the error of the machine tool increases to a steady-state value and maintained when the temperature is stable. In practice, the number of different operations that occur during machining mean that the energy profile, and resulting temperature and error trends, will display somewhat more complex behaviour.
+
+For the sake of readability, the graphical illustration in Figure <a href="#fig:example" data-reference-type="ref" data-reference="fig:example">1</a> shows data about a machine tool as a whole system; however, each subsystem of the machine reacts differently, and has to be considered. A high-speed spindle motor uses significantly more power than a linear axis servo motor. For example, consider manufacturing an aluminium housing with the dimensions of 150mm $`\times`$ 50mm $`\times`$ 20mm (Heidenhain 2010). The total energy needed for the machine tool to produce the part is 20.4kW. A total of 4.8kW for the machine tool spindle, and 0.5kW for the three axes’ feed drives. Other electrical subsystems (e.g controller, coolant pump, etc.) make up the remainder. As both these components have different levels of energy consumption, they generate different amounts of heat. Moreover, the heat generated by machine subsystems transfers into the machine tool’s structure causing distortion. The severity of the effect of changing temperature is dependent on the material from which it is constructed. For example, steel has a high coefficient of thermal expansion ( μm per $`^{\circ}`$C ) compared to carbon fibre ( μm per $`^{\circ}`$C ).
+
+For the purpose of planning machine activity between manufacturing operations, there are two important aspects that have to be considered. First, the relationship between energy consumption, generation of temperature profile, and the effect on machining accuracy. Second, the effect that changing machine tool temperature has on structural deformation of the machine tool. Prior knowledge of these aspects creates the potential to optimise machine tool use between manufacturing operations. For example, in some situations, it may be advantageous to keep the electronic components in use to maintain energy consumption, generate heat, and thus maintain machine accuracy.
+
+Figure <a href="#fig:temprpm" data-reference-type="ref" data-reference="fig:temprpm">2</a> demonstrates the heat generated as the spindle speed increases on a three-axis machine tool. The figure shows the normalised spindle speed in RPM (0 to 9,000), and normalised temperature for three surface temperature sensors mounted around the spindle. There are: (1) spindle bottom (21.8$`^{\circ}`$C to 27.4$`^{\circ}`$C), (2) spindle motor (21.6$`^{\circ}`$C to 26.2$`^{\circ}`$C), and (3) spindle top (21.7$`^{\circ}`$C to 33.1$`^{\circ}`$C). The graph illustrates that when the spindle is used at its higher speed, the temperature of the machine tool’s structure surrounding the spindle increases rapidly in temperature. Once high speed usage has finished, it can be seen that the structure of the machine tool begins to reduce in temperature.
+
+<figure id="fig:temprpm" data-latex-placement="t">
+<img src="figures/tempVrpm.png" style="width:50.0%" />
+<figcaption>Heat generated by spindle motor during a two-hour heating and cooling cycle. Spindle bottom, top and motor indicate the normalised temperature for three surface temperature sensors mounted around the spindle. Spindle RPM reports the normalised spindle speed in RPM (0 to 9,000).</figcaption>
+</figure>
+
+Currently, machine operators do not plan any activity between manufacturing operations, and they rely on energy-expensive warm-up cycles. This is also because planning for the machine operator is complicated by the large number of different machine activity actions that can be performed and their potential implications on machine accuracy and energy consumption. For example, each axis and spindle can be moved at different speeds sequentially or concurrently for different periods of time. Moving a single linear axis will transfer heat in the machine’s structure surrounding the axis and would result in thermal distortion from that location, whereas moving all three axes simultaneously would transfer heat into more of the machine’s structure and potentially result in more symmetrical expansion.
+
+## Automated Planning
+
+Automated Planning deals with the problem of finding a totally or partially ordered sequence of actions that transform the environment from a given initial state to some of the goal states (Ghallab et al. 2004). In general, the environment and action description is represented by a *planning domain model*, and the description of the initial state and the goal conditions is represented by a *planning problem description*. It is worth noting that more planning problem descriptions can be used with a single planning domain model.
+
+In this paper, we use PDDL 2.2 (Edelkamp and Hoffmann 2004), which is an extension of well known PDDL 2.1 (Fox and Long 2003), a language for describing the planning domain model and planning problem descriptions. Notably, the International Planning Competition[^1] has resulted in the existence of a significant number of planners able to deal with PDDL 2.2. The environment in PDDL 2.2 is described by *predicates* and *numeric fluents*. *Actions* are specified via their execution *duration*, *preconditions* which are logical expressions that must hold in order to make the action executable, and *effects* which are sets of literals or fluent assignments that take place when the action is executed. In PDDL 2.2, preconditions can take place just before the action is executed, during the action execution or just before finishing execution of the action. Similarly, effects can take place just after the action is executed, or just after finishing action execution (Fox and Long 2003). Therefore, a planning domain model consists of definitions of predicates, numeric fluents and actions. A planning problem description consists of a set of objects, an initial state (a set of grounded predicates and fluent assignments), and a set of goals (logical expressions). In the initial state we can use *time initial literals* that allow facts to become true at predefined timestamps. A *plan* is a set of triples in the form of $`\langle`$timestamp,action,duration$`\rangle`$ such that executing these actions in the corresponding timestamps for a given duration (it must always be possible) transforms the environment from the initial state to some state where all the goals are satisfied (i.e. a goal state).
+
+# The Interval Activity Domain Model
+
+In this section, we introduce and specify the domain model of interval activity planning. In the presented model, two equations are used to determine energy consumption as well as machine tool error (i.e., change of machine tool accuracy).
+
+``` math
+\begin{multline}
+  total\;error = total\;error + \\(duration \times deformation) \label{eq:err}
+\end{multline}
+```
+``` math
+\begin{multline}
+  total\;energy = total\;energy + \\ (duration \times 
+  power) \label{eq:energy}
+\end{multline}
+```
+
+Equation <a href="#eq:err" data-reference-type="ref" data-reference="eq:err">[eq:err]</a> is used for updating the *total error* fluent by *duration* in minutes, multiplied by the deformation ($`\SI{}{\micro\metre}`$) per minute. Equation <a href="#eq:energy" data-reference-type="ref" data-reference="eq:energy">[eq:energy]</a> updates the *total energy* fluent by the same *duration* (in minutes) multiplied by the a fluent representing *power* (in kW) of a particular component when being used in a predefined mode of operation.
+
+These equations require specific data for each machine component that can be acquired through performing an error mapping and energy monitoring audit. Information about energy consumption per time unit, i.e., *power* is widely available for many machine tool electrical subsystems, but that from mechanical interaction (friction) is often less well defined. However, in both cases the amount of heat released into the machine’s structure and its affect on machine accuracy needs to be established. This can be acquired by recording the temperature of the machine tool’s structure while monitoring the deviation of the machine tool’s cutting point. Once all the data has been acquired, Finite Element Analysis can be used to computationally model the relationship between heat generation and *deformation* of the machine tool (Mian et al. 2011, 2013). This model can then be used to derive a series of coefficients that describe the generation of heat with increased energy consumption, and the change in machine tool accuracy from the resulting different thermal gradients.
+
+Many machine subsystems, such as the spindle motor, can be run at any speed between stationary and their maximum RPM. In our domain model, we have adopted five predefined machine tool modes, namely *off, idle, normal, medium* and *high*. Also, the interval of interest (between scheduled jobs) is divided into smaller subintervals such that exactly one activity (predefined mode) per machine tool must be executed in each subinterval. Applying such a discretisation reduces the size of the problem and thus makes it easier to be handled by state-of-the-art planning engines. Although intuition might suggest that sacrificing the “continuous aspect” of the domain model would have detrimental impact on quality of plans, in practice, doing continuous changes to machine tool subsystems (e.g. adjusting the speed of a spindle motor) is not useful. This is because intervals between machine activities are long (tens of minutes) thus such a level of detail is not needed. Moreover, continuous plans would be extremely hard (or even impossible) to automatically execute. Instead, “discrete” plans are easy to generate and execute, and thus making a possible difference between what has been planned and how the plan was executed negligible.
+
+It should also be noted that the length of the interval between manufacturing jobs –for which a plan has to be generated– is known at the start of the interval itself, if not well in advance. Manufacturing companies rely on a highly optimised and very accurate scheduling, in order to maximise the use and exploitation of manufacturing tools and minimise idle times. Intervals are due to some actions that are required to be performed, such as removing a finished workpiece from a machine or performing some routine controls, for which a very strict time window is given.
+
+## Operators
+
+<figure id="fig:pddldurative" data-latex-placement="t">
+
+<figcaption>The PDDL encoding of the <em>normal</em> operator, where the machine component <code>?c</code> on axis <code>?a</code> is planned to remain in a normal state of operation for a time unit. </figcaption>
+</figure>
+
+In our domain model, there are five operators representing different levels of operation: *off, idle, normal, medium* and *high*. These operators model the servo motor being turned off as well as four discretised levels of utilisation. For example, in terms of percentage utilisation this could be 0% (off), 5% (idle), 25%(normal), 50%(medium) and 100% (high). These operators share the following aspects. For each machine component `?c`, we specify a time unit (the `(time_unit ?c)` fluent) for which each of the operator has to be executed. For the purposes of our analysis, here we consider that a time unit corresponds to a real-world minute. The precondition requires the execution of each of the operators to be performed in the time interval of interest (between scheduled jobs), hence the `in_interval` predicate must be true during the operator execution. Notice that `in_interval` becomes false when another job arrives to the machine, which is known in advance. Also, for a single component only one operator has to be executed at a time. This is ensured by introducing an `(in_use ?c)` predicate such that `(in_use ?c)` must be false prior to the execution of any of the operators handling `?c`, `(in_use ?c)` becomes true when any of of the operators handling `?c` is executed and becomes false again when the execution finishes. As an effect of each operator, *total error* and *total energy* are updated according to equations (<a href="#eq:err" data-reference-type="ref" data-reference="eq:err">[eq:err]</a>) and (<a href="#eq:energy" data-reference-type="ref" data-reference="eq:energy">[eq:energy]</a>) respectively. Notice that *power* as well as *deformation* are different for each of the operators. Additionally, to ensure that there will be no “gaps” (i.e., time spans where no operator is executed) we introduce a `(looked_at ?c)` fluent which is incremented by `(time_unit ?c)` after any of the operators (handling `?c`) is executed. Then, in the goal we require for each component `?c`, the value of `(looked_at ?c)` to be equal to the time interval of interest, i.e., between scheduled jobs.
+
+We also encode in our domain model the relationship between the use of electronic components and the physical movement of the machine tool. This feature is available for the normal, medium and high operators. This is essential as a machine may have physical restrictions on its movement which need to be considered to prevent accidental damage. For example, there may be a workpiece currently loaded on the machine tool ready for the next manufacturing job. This workpiece would be located within the machine’s working volume and would limit axis movement. To account for this, we introduce a `(belongs_to ?c ?a)` predicate which is used to state which axis a component belongs to and it used to determine which axis’ deformation should be updated due to its use. Then, for each axis, we introduce `(axis_lower_limit ?a - axis)` and `(axis_upper_limit ?a - axis)` fluents, and also an `(axis_position ?a - axis)` fluent. All are in millimetre units. Both lower and upper limits are used to determine whether the position of the axis is in range, and the current position is updated by a specified movement speed of the axis depending on the level of component use and type of operator (normal, medium or high). The movement is multiplied by an `(axis_direction ?a - axis) ` fluent which represents the current direction of travel (1 for positive, -1 for negative). Figure <a href="#fig:pddldurative" data-reference-type="ref" data-reference="fig:pddldurative">3</a> details the *normal* operator where the machine error, energy usage and axis position are adjusted based on a normal mode of operation.
+
+For handling the change of direction once an axis reaches the limit, we introduce two instant operators. Figure <a href="#fig:pddlreverse" data-reference-type="ref" data-reference="fig:pddlreverse">4</a> provides the operator which is in charge of changing an axis’ direction from forward to reverse. The operator does not contain a precondition to determine whether the axis is at its limit or not as the operation action’s precondition (Figure <a href="#fig:pddldurative" data-reference-type="ref" data-reference="fig:pddldurative">3</a>) requires that the axis position is within the limits. In our encoding, we decide to leave to the planner the decision of whether a change of direction should be applied or not. A good strategy can also avoid reaching the limits, and maintaining the movements inside the given axis range.
+
+<figure id="fig:pddlreverse" data-latex-placement="t">
+
+<figcaption>The PDDL encoding of the <em>reverse</em> operator, where the direction of a machine’s axis is reversed</figcaption>
+</figure>
+
+## Initial and Goal State
+
+The initial state specifies energy consumption and effect on machine accuracy for each predefined level of operation through the use of numeric fluents. For example, `(power_idle ?c)` and `(deformation_idle ?c)` represent the power and the deformation for a component `?c` in the idle mode. In addition, `(time_unit ?c)` fluent is introduced to specify a predetermined duration of an action that should occur to bring about a change in accuracy and energy consumption. The `(total_error)` and `(total_energy)` fluents are used in the initial state to encode information regarding the machine’s current state after finishing manufacturing. In addition, timed initial literals are also used to encode the duration of the interval of interest. Using timed initial literals restricts the makespan to the duration of the interval, overcoming some planner’s inability to handle concurrency in durative actions.
+
+The `(belongs_to ?c ?a)` is used to state which axis a component belongs to and it used to determine which axis’ deformation should be updated due to its use. The limits of axes’ positions, movement speeds (with respect to different operators) and their initial directions are also defined in the initial state.
+
+The goal requires that, for every considered component and every available time unit, an action has been selected. This is achieved using the `(looked_at ?c)` functions.
+
+## Plan Metric
+
+We introduce three different metrics that can be considered by planners for optimising the quality of generated plans:
+
+1.  `(:metric minimize (total_error))`
+
+2.  `(:metric minimize (total_energy))`
+
+3.  `(:metric minimize`\
+    `(/(+(total_error)(total_energy))2))`
+
+The first two metrics aim to minimise the values held in the total error and total energy fluent, whereas the third metric is used to minimise the arithmetic mean of both. This creates the potential to perform multi-objective optimisation where both error and total energy consumption are minimised for a given weighting.
+
+# Experimental Analysis
+
+<figure id="fig:casestudymachine" data-latex-placement="t!">
+<img src="figures/casestudy.png" style="width:40.0%" />
+<figcaption>Three-dimensional model of the case study machine tool</figcaption>
+</figure>
+
+In this section, a case study is provided where interval planning is performed for two real-world machine tools when considering different interval scenarios. This includes both a three- and five-axis machine tool. A three-dimension model of the three-axis machine tool is illustrated in Figure <a href="#fig:casestudymachine" data-reference-type="ref" data-reference="fig:casestudymachine">5</a>. Due to the commercial sensitivity of machine tool performance data, we are unable to include a photo (or name and model) of the actual machine used in this experimentation. However, as illustrated in the provided figure, the machine is a typical C-frame three-axis machine tool. Data that can be released and that are relevant for the considered interval planning task –i.e., those related to power and deformation–, are presented in Table <a href="#tbl:casestudy" data-reference-type="ref" data-reference="tbl:casestudy">[tbl:casestudy]</a>. As interval duration is in minutes, the data presented in Table <a href="#tbl:casestudy" data-reference-type="ref" data-reference="tbl:casestudy">[tbl:casestudy]</a> has been normalized into minutes as well. These are kW for the power and the deformation in micrometres per minute. The five-axis machine tool considered in this paper is a modification of the three-axis machine with two additional rotary axes which are located on the machine’s table.
+
+<div class="tabularx">
+
+XCCCCCC **Electrical Item** &    **Off** kW,  μm&    **Idle** kW,  μm& **Normal** kW,  μm& **Medium** kW,  μm&    **High** kW,  μm\
+X Servo & 0, 0.01 & 0.02, 0.01 &0.01, 0.01 & 0.02,0.2 & 0.04, 0.03\
+Y Servo & 0, 0.01 & 0.02, 0.01 &0.01, 0.01 & 0.02,0.2 & 0.04, 0.03\
+Z Servo & 0, 0.05 & 0.03, 0.01 &0.01, 0.025& 0.05,0.3 & 0.07, 0.1\
+Spindle Motor & 0, 0.1 & 0.02, 0.01 &0.1, 0.05 & 0.2,0.1 & 0.4, 0.2\
+C Servo & 0, 0.1 & 0.04, 0.04 &0.2, 0.02 & 0.4,0.04 & 0.08, 0.08\
+A Servo & 0, 0.1 & 0.05, 0.042 &0.3, 0.021 & 0.5,0.04 & 0.08, 0.09\
+
+</div>
+
+<div class="table*">
+
+<div class="tabularx">
+
+X\|CC\|CCCCCCCC & & & &\
+Instance & En(kW) & Er( μm) & En(kW) & Er( μm) & En(kW) & Er( μm) & En(kW) & Er( μm)\
+-30 &6.6 & 4.0 & 9.0 & 0.0 & 0.0 & 5.5 & 1.8 & 0.5\
+3-60 & 7.5 & 4.6 & 14.9 & 0.1 & 0.0 & 11.0 & 3.6 & 1.1\
+3-120 & 9.2 & 5.7 & 31.6 & 0.6 & 0.0 & 22.0 & 7.1 & 2.1\
+-30 & 8.4 & 5.9 & 11.5 & 0.1 & 0.0 & 6.5 & 2.1 & 0.6\
+5-60 & 9.6 & 6.7 & 18.7 & 0.2 & 0.0 & 12.0 & 3.9 & 1.2\
+5-120& 11.9 & 8.3 & 34.3 & 1.0 & 0.0 & 22.0 & 6.9 & 2.1\
+
+</div>
+
+</div>
+
+The machine-specific data presented in Table <a href="#tbl:casestudy" data-reference-type="ref" data-reference="tbl:casestudy">[tbl:casestudy]</a> is now used in the creation of several PDDL problem files to simulate a number of different interval scenarios. Problem definitions are created with a duration of 30, 60, and 120 minutes. These are typical intervals duration faced by the modelled machine when operating 24 hours per day. Considering the combination of each of these scenarios results in the creation of 6 different problem instances. In addition, each problem instance will be solved using each of the three metrics stated in the domain modelling section, resulting in a total of 18 different PDDL problem definition files. As planning engine we selected LPG-td (Gerevini et al. 2006), due to its exploitation in real-world planning applications, and its generally good performance. Experiments were run on a quad-core 3.0 Ghz CPU, with 4GB of available RAM. It has been given a 5 CPU-time minute cutoff for solving each problem, and optimise the quality according to the provided metric. The decision to allow a 5 minute time-frame was taken as, in an actual deployment of the planning-based proposed technique, planning for interval machine activities may be required to be done online, i.e. as soon as the machine is paused between manufacturing operations: in this scenario, waiting for more than five minutes would have a negative impact on machine accuracy. On the other hand, in cases where the length of an interval is known in advance, a higher cutoff time can be enforced. LPG-td has been used in “anytime” configuration; it keeps increasing the quality of plan, for a given problem instance, until the available CPU-time is over.
+
+Table <a href="#tab:results" data-reference-type="ref" data-reference="tab:results">[tab:results]</a> provides the total error (Er) and energy consumption (En) values when using plans optimised for the three metrics. Plans were validated by experts, that confirmed they sound and they can be easily executed on the machine tools considered in our case study. As a further validation step, in order to check whether the encoded domain model is a reasonable abstraction of the considered physics dynamics, we executed the generated plans on the case study machines and measured –through available sensors for measuring energy use and positional deviation– the overall energy consumption and final total error. We discovered that as the data used in the domain models was acquired from repeatable measures, the measured results are in line with those shown in Table <a href="#tab:results" data-reference-type="ref" data-reference="tab:results">[tab:results]</a>. This confirms that the PDDL 2.2 model has a sufficient level of detail to capture the important aspects of the relation between accuracy, energy consumption and deformation.
+
+From Table <a href="#tab:results" data-reference-type="ref" data-reference="tab:results">[tab:results]</a> it is evident that all the problem instances were solved within the given cutoff time. LPG takes on average 76 and 83 seconds to generate the plans shown in the table, for both 3-axis and 5-axis problem instances. Lower quality plans are generated in less than 5 CPU-time seconds.
+
+From analysing the results presented in Table <a href="#tab:results" data-reference-type="ref" data-reference="tab:results">[tab:results]</a>, it is also noticeable that optimising for a single metric is often at the expense of the other. In addition, when optimising the energy the total consumption is 0. This is because the planner is able to identify a plan where the machine is `off`. However, as the components are off and the machine’s structure begins to cool, the deformation is higher, resulting in extremely high machine error values. Intuitively this may seem of no benefit to a manufacture; however, it is worth highlighting that not all manufacturers are operating to such tight tolerances and may be content with such error values. Typically, for the machine tools considered in our case-study, an accuracy of at most 30  μm is required.
+
+Table <a href="#tab:results" data-reference-type="ref" data-reference="tab:results">[tab:results]</a> also provides *de facto* standard “strategies” which are constructed based on current industry standard practises. Note that such strategies consist of having all the machine’s electrical subsystems in `idle`, and then running the warm-cycle if needed. Given the considered time window, an intensive warm-up cycle –constituting a 10 minute period– is always performed, in order to keep all the subsystems at the required temperature. Remarkably, the warm-up cycle effect is different, according to the length of the interval: the longer the interval, the lower the accuracy at the start of the subsequent manufacturing operation.
+
+When comparing the results from the automatically constructed plans with the de facto standard strategies, it is easy to see that the improvement in energy and error given by using the multi-object plan is on average of 54% and 79%, respectively. For example, consider the 5-30 instance, the generated plans will reduce the energy consumption and increase the accuracy of 66% and 90%, respectively, with regards to the current industry practise. Clearly, a dramatic reduction in energy consumption can be achieved when optimising for the energy metric only, and a similar figure can be observed when focusing on accuracy. However, the multi-objective metric results in plans that show a very valuable compromise. It should be noted that the machine error meets the threshold requirements for the considered machine tools in all automatically generated plans –and should be emphasised that for manufacturing purposes, it is pivotal to keep accuracy within the given threshold: further accuracy reduction is appreciated, but not critical. The comparison results demonstrate the suitability and potential impact of utilising automated planning for considering interval activity. Results presented in Table <a href="#tab:results" data-reference-type="ref" data-reference="tab:results">[tab:results]</a> clearly indicate that the proposed planning-based approach is useful for stabilising the machine error whilst reducing estimated energy consumption, and shows a significant improvement over the current standard strategies exploited in the manufacturing field.
+
+Figure <a href="#fig:total" data-reference-type="ref" data-reference="fig:total">7</a> demonstrates the `total-energy` and `total-error` fluents throughout the produced plans for the 3-30 problem instance when optimising for the three different metrics. The provided graphs show the cumulative evolution of error and energy of the 3 components of the machine. The results clearly demonstrate how the values are changing depending on the scheduled action. The first graph (left) illustrates that when optimising for energy consumption, the planner selects to switch all the electrical components off resulting in a continuous increase of machine error. Conversely, when optimising for error (middle), it can be seen that the planner selects actions which have a minimal impact on the error at the expense of energy. As already observed in Table <a href="#tab:results" data-reference-type="ref" data-reference="tab:results">[tab:results]</a>, the multi-object approach (right) is interesting as it demonstrates a combination whereby a series of actions is selected to keep both metrics at a reduced value.
+
+<figure id="fig:planC" data-latex-placement="t">
+
+<figcaption>Plan excerpt generated by considering two components involved in the 3-30 instance. The plan is optimised for the trade-off between energy consumption and overall error. For the sake of conciseness, only the first four minutes are shown, for two of the three subcomponents. </figcaption>
+</figure>
+
+<figure id="fig:total" data-latex-placement="t">
+
+<figcaption><span id="fig:total" data-label="fig:total"></span> (Coloured) Evolution of error ( μm) and Energy consumption (kW) when executing the plans generated by the proposed approach for the 3-30 instance, optimised according to the introduced metrics: minimising energy consumption (left), minimising error (centre), and minimising both aspects at the same time (right). </figcaption>
+</figure>
+
+Figure <a href="#fig:planC" data-reference-type="ref" data-reference="fig:planC">6</a> provides a plan excerpt where the metric is to minimise the arithmetic mean of both the total error and energy. This excerpt is interesting as it illustrates how the actions can be scheduled to maintain a desired level of heat generation while reducing energy consumption. It can be noticed how initially the electrical subsystem `x_servo` is turned `idle` to save energy, and as there is enough residual heat within the machine’s structure, stability of the machine is maintained. It is then noticeable how gradually the electrical subsystem is turned back on and left to `normal`, allowing heat to be generated. The plan then demonstrates that the planner decided to exploit a different approach for maintaining the temperature of the `z_servo` subsystem: the `spindle` is initially set at a `off` level as is cooling, until the third minute where it is run at a `high` level, and then turn `off` again. Optimising the same problem instance for energy would result in a plan where the machine is left `off`, and when optimising for error, result in a plan where the machine’s motors are kept `normal` to maintain a minimal level of error.
+
+Is it possible to assess the financial impact of exploiting the generated plans, instead of the de facto standard, for a manufacturing company? Assuming that the machine will be operating 24 hours a day, it is reasonable to state that there would be six 3-30 intervals, six 3-60 intervals, and two 3-120 intervals during shift changes. This corresponds to the average usage figure of a typical C-frame three-axis machine tool. These values are influenced from research into optimising job throughput on machine tools (Lee and Kim 2012; Liu et al. 2014b). Using automatically constructed interval plans would result in a total annual energy saving of 340KWh. If we assume the energy price to be 0.15£, the annual saving would be £52. If we also assume that the manufacturer is of medium size and has 50 machine tools, the total energy reduction would be £2,600 This is significant as not only is the energy usage and cost reduced, the improvement in machine accuracy will also minimise the probability of manufacturing defective parts, resulting in additional cost reduction.
+
+# Conclusion
+
+This paper presented the use of automated planning to plan for machine tool activity between manufacturing operations. This is a novel application with a great potential to reduce energy consumption in manufacturing. We introduced a PDDL 2.2 model of the task, that allows to consider at the same time accuracy and energy consumption. Three different metrics have been introduced, that can be used for generating plans optimised for accuracy, energy consumption, or both at the same time.
+
+In order to test the proposed approach, we designed a case-study using real-world data of typical three-axis and five-axis machine tools. Plans have been generated for three different intervals length, which corresponds to common lengths in manufacturing companies. We then compared the quality of the plans generated by our approach with the de facto standard. The results of the comparison shows that the proposed approach can effectively be used for planning the activities between planning operations, and the different introduced metrics can result in very different plans. In general, the multi-objective metric –that considers at the same time accuracy and energy consumption– leads to valuable plans, with an average improvement of 54% (79%) in terms of accuracy (energy consumption).
+
+We see several avenues for future work. We plan to investigate the use of the introduced planning model on different manufacturing machines. We are also interested in assessing the impact of the granularity and temperature-accuracy discretisation on plans’ quality and solvability. We envisage an analysis of the performance of different planning engines: recent International Planning Competitions have fostered the development of efficient domain-independent planners. Finally, further work should be spent to remove reliance on the machine operator for providing information (tolerance requirements, etc.) and for converting the PDDL output into code which can be directly executed on the machine tool’s controller. This would increase the usability of the presented technique and increase its impact in the manufacturing community.
+
+**Availability**. The full domain model and problem instances are available at: <http://selene.hud.ac.uk/scomsp2/interval.zip> It should be noted that in the provided version, some details about the case study machine tools have been modified due to the commercial sensitivity of the corresponding information.
+
+<div id="refs" class="references csl-bib-body hanging-indent">
+
+<div id="ref-abele11" class="csl-entry">
+
+Abele, Eberhard, T Sielaff, A Schiffler, and S Rothenbücher. 2011. “Analyzing Energy Consumption of Machine Tool Spindle Units and Identification of Potential for Improvements of Efficiency.” In *Glocalized Solutions for Sustainability in Manufacturing*. Springer.
+
+</div>
+
+<div id="ref-creighton10" class="csl-entry">
+
+Creighton, E, A Honegger, A Tulsian, and D Mukhopadhyay. 2010. “Analysis of Thermal Errors in a High-Speed Micro-Milling Spindle.” *International Journal of Machine Tools and Manufacture* 50 (4): 386–93.
+
+</div>
+
+<div id="ref-diaz10" class="csl-entry">
+
+Diaz, Nancy, Moneer Helu, Stephen Jayanathan, Yifen Chen, Arpad Horvath, and David Dornfeld. 2010. “Environmental Analysis of Milling Machine Tool Use in Various Manufacturing Environments.” *Sustainable Systems and Technology (ISSST), 2010 IEEE International Symposium on*, 1–6.
+
+</div>
+
+<div id="ref-diaz11" class="csl-entry">
+
+Diaz, Nancy, Elena Redelsheimer, and David Dornfeld. 2011. “Energy Consumption Characterization and Reduction Strategies for Milling Machine Tool Use.” In *Glocalized Solutions for Sustainability in Manufacturing*. Springer.
+
+</div>
+
+<div id="ref-draganescu03" class="csl-entry">
+
+Draganescu, F, M Gheorghe, and CV Doicin. 2003. “Models of Machine Tool Efficiency and Specific Consumed Energy.” *Journal of Materials Processing Technology* 141 (1): 9–15.
+
+</div>
+
+<div id="ref-eberspacher15" class="csl-entry">
+
+Eberspächer, Philipp, Armin Lechler, and Alexander Verl. 2015. “Control-Integrated Consumption Graph-Based Optimisation Method for Energy Reduction of Machine Tools with Automated Parameter Optimisation.” *International Journal of Computer Integrated Manufacturing*, 1–10.
+
+</div>
+
+<div id="ref-pddl2.2" class="csl-entry">
+
+Edelkamp, S., and J. Hoffmann. 2004. *<span class="nocase">PDDL2.2: The Language for the Classical Part of the 4th International Planning Competition</span>*. No. 195. Albert-Ludwigs-Universitat Freiburg, Institut fur Informatik.
+
+</div>
+
+<div id="ref-fang2013" class="csl-entry">
+
+Fang, Kan, Nelson A Uhan, Fu Zhao, and John W Sutherland. 2013. “Flow Shop Scheduling with Peak Power Consumption Constraints.” *Annals of Operations Research* 206 (1): 115–45.
+
+</div>
+
+<div id="ref-fox03" class="csl-entry">
+
+Fox, Maria, and Derek Long. 2003. “PDDL2.1: An Extension to PDDL for Expressing Temporal Planning Domains.” *Journal of Artificial Intelligence Research* 20: 61–124.
+
+</div>
+
+<div id="ref-frigerio13" class="csl-entry">
+
+Frigerio, Nicla, Andrea Matta, Luca Ferrero, and Fulvio Rusinà. 2013. “Modeling Energy States in Machine Tools: An Automata Based Approach.” In *Re-Engineering Manufacturing for Sustainability*. Springer.
+
+</div>
+
+<div id="ref-gerevini06" class="csl-entry">
+
+Gerevini, Alfonso, Alessandro Saetti, and Ivan Serina. 2006. “An Approach to Temporal Planning and Scheduling in Domains with Predictable Exogenous Events.” *Journal of Artificial Intelligence Research* 25: 187–231.
+
+</div>
+
+<div id="ref-apl" class="csl-entry">
+
+Ghallab, M, D Nau, and P Traverso. 2004. *<span class="nocase">Automated Planning Theory and Practice</span>*. Elsevier Science.
+
+</div>
+
+<div id="ref-heidenhain2010" class="csl-entry">
+
+Heidenhain. 2010. *Aspects of Energy Efficiency in Machine Tools*.
+
+</div>
+
+<div id="ref-hesselbach11" class="csl-entry">
+
+Hesselbach, Jürgen, and C Herrmann. 2011. “Globalized Solutions for Sustainability in Manufacturing.” *Proceedings of the 18th CIRP International Conference on Life Cycle Engineering*, 2071–1050.
+
+</div>
+
+<div id="ref-jeon13" class="csl-entry">
+
+Jeon, Hyun Woo, and Vittaldas V. Prabhu. 2013. *Advances in Production Management Systems. Sustainable Production and Service Supply Chains: IFIP WG 5.7 International Conference*. Edited by Vittal Prabhu, Marco Taisch, and Dimitris Kiritsis. Springer Berlin Heidelberg.
+
+</div>
+
+<div id="ref-lee2012" class="csl-entry">
+
+Lee, Ju-Yong, and Yeong-Dae Kim. 2012. “Minimizing the Number of Tardy Jobs in a Single-Machine Scheduling Problem with Periodic Maintenance.” *Computers & Operations Research* 39 (9): 2196–205.
+
+</div>
+
+<div id="ref-li13" class="csl-entry">
+
+Li, Lin, Jihong Yan, and Zhongwen Xing. 2013. “Energy Requirements Evaluation of Milling Machines Based on Thermal Equilibrium and Empirical Modelling.” *Journal of Cleaner Production* 52: 113–21.
+
+</div>
+
+<div id="ref-li11" class="csl-entry">
+
+Li, W, and S Kara. 2011. “An Empirical Model for Predicting Energy Consumption of Manufacturing Processes: A Case of Turning Process.” *Proceedings of the Institution of Mechanical Engineers, Part B: Journal of Engineering Manufacture* 225 (9): 1636–46.
+
+</div>
+
+<div id="ref-liu15" class="csl-entry">
+
+Liu, Ying, Haibo Dong, Niels Lohse, and Sanja Petrovic. 2015. “Reducing Environmental Impact of Production during a Rolling Blackout Policy–a Multi-Objective Schedule Optimisation Approach.” *Journal of Cleaner Production* 102: 418–27.
+
+</div>
+
+<div id="ref-liu14" class="csl-entry">
+
+Liu, Ying, Haibo Dong, Niels Lohse, Sanja Petrovic, and Nabil Gindy. 2014a. “An Investigation into Minimising Total Energy Consumption and Total Weighted Tardiness in Job Shops.” *Journal of Cleaner Production* 65: 87–96.
+
+</div>
+
+<div id="ref-liu2014" class="csl-entry">
+
+Liu, Ying, Haibo Dong, Niels Lohse, Sanja Petrovic, and Nabil Gindy. 2014b. “An Investigation into Minimising Total Energy Consumption and Total Weighted Tardiness in Job Shops.” *Journal of Cleaner Production* 65: 87–96.
+
+</div>
+
+<div id="ref-mayr12" class="csl-entry">
+
+<span class="nocase">Mayr, Josef, Jerzy Jedrzejewski, Eckart Uhlmann, et al.</span> 2012. “Thermal Issues in Machine Tools.” *CIRP Annals-Manufacturing Technology* 61 (2): 771–91.
+
+</div>
+
+<div id="ref-mian11" class="csl-entry">
+
+Mian, Naeem S, Simon Fletcher, Andrew P Longstaff, and Alan Myers. 2011. “Efficient Thermal Error Prediction in a Machine Tool Using Finite Element Analysis.” *Measurement Science and Technology* 22 (8): 085107.
+
+</div>
+
+<div id="ref-mian13" class="csl-entry">
+
+Mian, Naeem S, Simon Fletcher, Andrew P Longstaff, and Alan Myers. 2013. “Efficient Estimation by FEA of Machine Tool Distortion Due to Environmental Temperature Perturbations.” *Precision Engineering* 37 (2): 372–79.
+
+</div>
+
+<div id="ref-parkinson12a" class="csl-entry">
+
+Parkinson, Simon, Andrew P Longstaff, Simon Fletcher, Andrew Crampton, and Peter Gregory. 2012. “Automatic Planning for Machine Tool Calibration: A Case Study.” *Expert Systems with Applications* 39 (13): 11367–77.
+
+</div>
+
+<div id="ref-parkinson12" class="csl-entry">
+
+Parkinson, Simon, Andrew Longstaff, Andrew Crampton, and Peter Gregory. 2012. “The Application of Automated Planning to Machine Tool Calibration.” *Proceedings of the Twenty-Second International Conference on Automated Planning and Scheduling (ICAPS)*.
+
+</div>
+
+<div id="ref-peng14" class="csl-entry">
+
+Peng, Tao, and Xun Xu. 2014. “Energy-Efficient Machining Systems: A Critical Review.” *The International Journal of Advanced Manufacturing Technology* 72 (9-12): 1389–406.
+
+</div>
+
+<div id="ref-vijayaraghavan10" class="csl-entry">
+
+Vijayaraghavan, Athulan, and David Dornfeld. 2010. “Automated Energy Monitoring of Machine Tools.” *CIRP Annals-Manufacturing Technology* 59 (1): 21–24.
+
+</div>
+
+<div id="ref-wang15" class="csl-entry">
+
+Wang, S, X Lu, XX Li, and WD Li. 2015. “A Systematic Approach of Process Planning and Scheduling Optimization for Sustainable Machining.” *Journal of Cleaner Production* 87: 914–29.
+
+</div>
+
+</div>
+
+[^1]: http://www.icaps-conference.org/index.php/Main/Competitions
+
+================================================================================
+Title: Engineering Knowledge for Automated Planning: Towards a Notion of Quality
+Authors: Thomas Leo McCluskey, Tiago Stegun Vaquero, Mauro Vallati
+Published in: Proceedings of the Knowledge Capture Conference, K-CAP 2017, Austin, TX, USA, December 4-6, 2017 (2017)
+DOI: https://doi.org/10.1145/3148011.3148012
+Version: Author accepted manuscript
+Source: papers/2017-k-cap-engineering-knowledge-automated-planning-notion/paper.md
+================================================================================
+
+> **Author accepted manuscript.** Thomas Leo McCluskey, Tiago Stegun Vaquero, Mauro Vallati. Engineering Knowledge for Automated Planning: Towards a Notion of Quality. Proceedings of the Knowledge Capture Conference, K-CAP 2017, Austin, TX, USA, December 4-6, 2017, 2017.
+> Published version: https://doi.org/10.1145/3148011.3148012
+
+# Engineering Knowledge for Automated Planning: Towards a Notion of Quality
+
+Thomas Leo McCluskey, Tiago Stegun Vaquero, Mauro Vallati
+
+## Abstract
+
+Automated planning is a prominent Artificial Intelligence challenge, as well as being a common capability requirement for intelligent autonomous agents. A critical aspect of what is called domain-independent planning, is the application knowledge that must be added to the planner to create a complete planning application. This is made explicit in (i) a domain model, which is a formal representation of the persistent domain knowledge, and (ii) an associated problem instance, containing the details of the particular problem to be solved. Both these components are used by automated planning engines for reasoning, in order to synthesize a solution plan. Formulating knowledge for use in planning engines is currently something of an ad-hoc process, where the skills of knowledge engineers significantly influence the quality of the resulting planning application. On top of that, a notion of quality of the knowledge captured within a domain model is missing; it is therefore hard to provide useful guidelines to knowledge engineers. This paper raises some issues relating to the engineering of application knowledge for automated planning, focussing on the domain model. It uses the idea of a domain model as a formal specification of a domain, and considers what it means to measure the quality of such a specification. To do this it proposes definitions of the attributes of a domain model and its encoding language, which are needed by the automated planning community in order to improve tools for supporting the engineering of planning knowledge, and to advance toward a shared and inclusive definition of quality of domain models.
+
+<div class="CCSXML">
+
+\<ccs2012\> \<concept\> \<concept_id\>10010147.10010178\</concept_id\> \<concept_desc\>Computing methodologies Artificial intelligence\</concept_desc\> \<concept_significance\>500\</concept_significance\> \</concept\> \<concept\> \<concept_id\>10010147.10010178.10010187\</concept_id\> \<concept_desc\>Computing methodologies Knowledge representation and reasoning\</concept_desc\> \<concept_significance\>500\</concept_significance\> \</concept\> \<concept\> \<concept_id\>10010147.10010178.10010199\</concept_id\> \<concept_desc\>Computing methodologies Planning and scheduling\</concept_desc\> \<concept_significance\>500\</concept_significance\> \</concept\> \</ccs2012\>
+
+</div>
+
+# Introduction
+
+Automated planning is a research discipline that addresses the problem of generating a totally- or partially-ordered sequence of actions that transform the environment from some initial state to a desired goal state. Automated planning has been successfully applied for decades in several areas, including space exploration (<span class="nocase">Ai-Chang et al.</span> 2004), machine tool calibration (Parkinson and Longstaff 2015), and urban traffic control (McCluskey and Vallati 2017) to mention a few.
+
+Undoubtedly, the intensive development of domain-independent planners has contributed to the advancement of planning technology, as planning engines can be exploited as embedded components within a larger framework. Since they accept the domain and problem instance in a well defined interface language and return plans using the same syntax, they can be interchanged without any changes to the rest of the system. On the other hand, the efficiency of plan generation remains one of the most prominent challenges in artificial intelligence. Domain-independent planning engines have to deal with the complexity issues inherent in plan generation, which are exacerbated by the separation of planner logic from domain knowledge.
+
+Knowledge Engineering in Planning and Scheduling (KEPS) was defined in the 2003 PLANET Roadmap (McCluskey et al. 2003), specifically for domain-independent planners, as the collection of processes involving (i) the acquisition, validation and verification, and maintenance of planning domain models, (ii) the selection and optimisation of appropriate planning machinery, and (iii) the integration of (i) and (ii) to form automated planning and scheduling (P&S) applications. KEPS can be seen as a special case of knowledge engineering, where the need for methodologies for acquiring, domain modelling and managing formally captured knowledge has long been accepted. It is also related to the area of capturing conceptual knowledge and developing domain models for Qualitative Reasoning in the general Modelling and Simulation area (<span class="nocase">Bredeweg et al.</span> 2008). However, the peculiarities of automated planning and scheduling applications distinguish KEPS from general knowledge-based and simulation systems. Firstly, KEPS is concerned with the acquisition and representation of knowledge about actions, resources, processes, events, and the effect these have on a state. Secondly, this knowledge is to be used to create a system that synthesises plans, rather than performing the more common functions of knowledge systems such as classification, diagnosis or decision making. Thirdly, the knowledge is often acquired in two parts: a specification of persistent knowledge (in the literature this part is called the “domain” or “domain model”) and a specification of particular scenarios representing the planning problem instance. As an illustrative example, planning has recently been applied to the area of urban traffic control(Vallati et al. 2016). In the resulting industrial-led project using real scenarios and data (McCluskey and Vallati 2017), the domain model used contains representations of continuous processes, events and actions, and the scenarios (problem instances) contain hundreds of assertions concerning road links, junctions, traffic flows and traffic signal configurations.
+
+Studies on KEPS have led to the creation of several tools and techniques to support the design of domain knowledge structures, and the use of planners for real-world problems. Most of these tools have been presented in specialised workshops such as the *Knowledge Engineering for Planning and Scheduling*[^1] workshop and the *Verification and Validation of Planning Systems*[^2] workshop, as well as competitions such as the *International Competition on Knowledge Engineering for Planning & Scheduling* (ICKEPS).[^3] The competitions have motivated the development of powerful KEPS systems and advances in domain modelling techniques, languages and analysis approaches. However, the 2016 edition of ICKEPS (Chrpa et al. 2017) also highlighted two main issues. Firstly, most teams did not use any KEPS tools (except text editors), and thus relied only on their expertise. Even more worrying is the fact that some teams were not aware of the *existence* of KEPS tools. Secondly, the number of participants of ICKEPS is still not very large, especially when compared with the latest edition of the International Planning Competition (Vallati, Chrpa, et al. 2015): this suggests that the planning community underestimates the importance of knowledge engineering, despite its enormous impact on applicability of domain-independent planning in real-world scenarios.
+
+Methods, algorithms, tools and representation languages to support and organise the design of such domain models are important (e.g. as shown by CommonKADS (Schreiber and Akkermans 2000) in the related area of Knowledge-Based Systems), but they need to be related to commonly agreed domain model properties and metrics for the objects being designed. Within the process of domain model creation and design, this paper focuses on attempting to define a set of fundamental domain model properties –a research topic that does not seem to have progressed since much earlier work (McCluskey 2002). The introduction and discussion of properties is of pivotal importance for the planning and the artificial intelligence community: it allows to improve KEPS tools, for supporting the knowledge engineering of planning domain models, and to advance towards a shared and inclusive definition of quality of domain models.
+
+The remainder of this paper is organised as follows. Section <a href="#motivation" data-reference-type="ref" data-reference="motivation">2</a> contextualises and motivates the work presented in this paper. Then, in Section <a href="#background" data-reference-type="ref" data-reference="background">3</a>, the relevant background information on automated planning is introduced. Section <a href="#model" data-reference-type="ref" data-reference="model">4</a> the concept of the domain model is defined, and in Section <a href="#quality" data-reference-type="ref" data-reference="quality">5</a> properties and metrics are introduced and described. The implications of the introduced properties are further discussed in Section <a href="#discussion" data-reference-type="ref" data-reference="discussion">6</a>, and in Section <a href="#conclusion" data-reference-type="ref" data-reference="conclusion">7</a> conclusions are given.
+
+# Motivation
+
+The accelerated development of AI Planning has facilitated take up of planning tools as components in autonomous systems. This take up has meant that engineering issues surrounding automated planning is of growing importance. Stakeholders, and users in particular, of autonomous systems need to be assured of the dependability of such systems. There is a need to demonstrate traditional engineering qualities within a product, such as the validity and reliability of the autonomous system. This is of paramount importance in many applications which are safety critical or safety related, in particular, in the areas of robotics and autonomous vehicles. Thus, being able to define and measure qualities of the planning-related knowledge is necessary in the process of engineering the final product.
+
+A particular issue in the emerging aspects of agent capabilities, is their ability to be able to autonomously capture, engineer and refine knowledge. In this case, engineers who create these agents require methods, metrics and evaluation criteria to discuss the quality of the knowledge captured by the agent. A major part of this captured knowledge, to enable rational planning and reasoning, would be in the form of a domain model. In order to compare different learning algorithms one needs to be able to discuss and ultimately measure the quality of the resulting model.
+
+Another motivation is the increasing complexity of the domain model, requiring the need to capture such knowledge in a structured and well-founded way. In multi-agent planning, for example, plans may be both generated and executed in a distributed fashion by a collection of agents. As well as the conventional dynamical aspects of knowledge about actions, the public/privacy features residing with individual agents need to be captured. Or again in planning with hybrid systems, the specification of continuous variables, continuous processes, and exogenous events needs to be captured faithfully as a necessary precondition for planning.
+
+# Automated Planning
+
+Automated planning, and specifically classical planning, deals with finding a (partially or totally ordered) sequence of actions transforming the static, deterministic and fully observable environment from some initial state to a desired goal state (Ghallab et al. 2004). In the classical representation *atoms* are predicates. *States* are defined as sets of ground predicates. A *planning operator* $`o=(\mbox{\it name}(o), \mbox{\it pre}(o), \mbox{\it eff}^-(o), \mbox{\it eff}^+(o))`$ is specified such that $`\mbox{\it name}(o) =
+\mbox{\it op\_name}(x_1,\dots,x_k)`$ ($`\mbox{\it op\_name}`$ is a unique operator name and $`x_1,\dots x_k`$ are variable symbols (arguments) appearing in the operator), $`\mbox{\it pre}(o)`$ is a set of predicates representing the operator’s preconditions, $`\mbox{\it eff}^-(o)`$ and $`\mbox{\it eff}^+(o)`$ are sets of predicates representing the operator’s negative and positive effects. *Actions* are ground instances of planning operators. An action $`a=(\mbox{\it pre}(a),\mbox{\it eff}^-(a),\mbox{\it eff}^+(a))`$ is *applicable* in a state $`s`$ if and only if $`\mbox{\it pre}(a)\subseteq s`$. Application of $`a`$ in $`s`$ (if possible) results in a state $`(s\setminus\mbox{\it eff}^-(a))\cup \mbox{\it eff}^+(a)`$.
+
+As stated, this knowledge is made explicit in two components: a domain model and a problem instance. When using the dominant family of planning knowledge representation languages - the PDDL(Ghallab et al. 1998), the planning domain model and problem instance are provided to planners as two different files, and the same domain model is used for all the problems of the application. In the restricted world view of classical planning, a domain model is specified via sets of predicates and planning operators. A *problem instance* is specified via an initial state and set of goal atoms, that need to be reached. A *solution plan* is a sequence of actions such that a consecutive application of the actions in the plan (starting in the initial state) results in a state that satisfies the goal.
+
+The classical planning model can be extended, in order to handle a wider range of constraints and increase expressiveness. For instance, this is the case in Temporal Planning, where actions have a duration that should be considered, or Uncertainty Planning, that studies cases in which the environment is not fully observable and effects are non-deterministic. A further extension is named PDDL+ (Fox and Long 2006), which contains constructs to define hybrid domains, including processes and events. On this matter, the interested reader is referred to (Ghallab et al. 2004) and (Geffner and Bonet 2013).
+
+# The Domain Model in Automated Planning
+
+Domain Modelling is a phrase used perhaps with a variety of meanings in computer science and applied mathematics. A domain model is often described as an abstract conceptual description of some application, and is used as an aid to the software development process. It is formed as part of the requirements analysis in order to specify objects, actors, roles, attributes, etc, independent of a software implementation. A domain model is often represented imprecisely using diagrams, such as in the Unified Modelling Language (UML) (Rayner et al. 2005), for “human consumption” –that is, for the benefit of analysts and developers to explore requirements and to subsequently create software in the application area being modelled.
+
+The meaning of a domain model for representing knowledge within a planning application is much more specific. It is still an abstract conceptual description of some application area but it is encoded for a different purpose: *for the analysis, reasoning and manipulation by a planning engine in order to solve planning problems*.
+
+Let us assume that a requirements specification for the planning component of some wider project is available. The requirements may be in the minds of domain experts, be described informally in diagrams and textual documents, or described (at least in part) in a formal language (e.g., as in the use of LTL (Raimondi et al. 2009)). The requirement specification would naturally contain descriptions of the kind of planning problems that the planner needs to solve, and the kind of plans that need to be provided as output. For example, it might be essential that resource consumption is taken into consideration and so plans need to be generated which achieve goals while minimising resource consumption. Before a domain-independent planner can be chosen and used, the domain information needs to be conceptualised and formalised. During this process the assumptions and features that are essential to represent a domain model are derived from the overall requirements. Within this context we define a *planning domain model* as follows:
+
+<div class="definition">
+
+A planning **domain model** is a formal specification of the application domain part of the requirements specification which represents entities invariant over every problem instance, such as object classes, functions, properties, relations, and operators.
+
+</div>
+
+This is in line with terminology from general Knowledge Engineering, specific work on domain “theories” of physical systems (<span class="nocase">Bredeweg et al.</span> 2008), and what is called the “domain file” in the most common planning domain encoding language, PDDL (Mcdermott et al. 1998). In particular, we expect the language in which the domain model is written to have a well-defined syntax and operational semantics: this means that, independent of planner and domain, there is a defined process for executing plans which correspond to sequences of actions in the application domain. In other words, there is a sound interpretation of the dynamics for any well-formed domain model (McCluskey 2002), and such interpretations are embedded into validator tools such as VAL (Howey et al. 2004). Adding in a problem instance, gives a knowledge model:
+
+<div class="definition">
+
+A planning **knowledge model** is a domain model and a corresponding problem instance
+
+</div>
+
+An example of PDDL encoding of part of a domain model is the *LOAD-TRUCK* operator, shown in Figure <a href="#fig:operator" data-reference-type="ref" data-reference="fig:operator">1</a>. Such an operator describes how the state of the world is changed (effect section) when a truck is loaded at a location *?loc*, and lists the preconditions that must be met in order to correctly apply the operator.
+
+<figure id="fig:operator" data-latex-placement="t">
+<pre><code>
+(:action LOAD-TRUCK
+  :parameters
+   (?obj - obj
+    ?truck - truck
+    ?loc - location)
+  :precondition
+   (and (at ?truck ?loc) (at ?obj ?loc))
+  :effect
+   (and (not (at ?obj ?loc)) (in ?obj ?truck))
+   )
+</code></pre>
+<figcaption>An example of a possible encoding of a <span class="sans-serif">LOAD-TRUCK</span> operator in PDDL.</figcaption>
+</figure>
+
+# Model Quality
+
+The central part of a domain model in AI Planning is the representation of the set of actions that a planner can reason about and the elements that support the specification of actions. It forms a potentially complex knowledge base, and its correctness is an essential factor in the overall quality of the planning function. Indeed, Bensalem et al. (Bensalem et al. 2014) state that domain models present the biggest validation and verification challenge to the Planning and Scheduling community. Questions include: *how should domain models be formulated, debugged and generally judged to be fit for a purpose? how should we determine the quality of the domain model and the quality of the language in which it is written? what are the criteria for choosing one domain model encoding rather than another, within that language?*
+
+For example, it has been shown that the choice of representation within the same language of a domain –as well as the order in which elements are listed within the domain– have a significant bearing on the efficiency of planning (Vallati, Hutter, et al. 2015; Riddle et al. 2011), and the process of domain model production may have a general bearing on quality (Shah et al. 2013). As well as informing the general AI community, and the planning applications community, answers to these questions will form the underpinning of any tool sets to assist in this development process.
+
+Domain models are often formulated into a planner input language directly from a requirements specification using only basic editors (these are so-called *hand-crafted* domain models), such as PDDL-studio (Plch et al. 2012) or the online editor PDDL editor [^4]. In some cases, the requirements are encoded firstly into a more application-oriented language such as UML in itSIMPLE (Vaquero et al. 2013), or in AIS-DDL in the KEWI interface (Wickler et al. 2014), and then mapped into the target planner’s input language. The international competition on knowledge engineering for automated planning and scheduling in 2009[^5] for example, was dedicated to evaluating systems that expect the requirements to be captured in an application-oriented notation, then the domain model is produced automatically or semi-automatically. Hence, in this case, the quality of the domain model is dependent both on the initial encoding and the correctness of the translation process.
+
+As a variation on this, domain models can be formulated by automated acquisition tools, such as in the LAMP system (Zhuo et al. 2010), and the LOCM system (Cresswell et al. 2013). These type of systems acquire domain models from example plans with little or no pre-engineered domain knowledge. The LAMP system can form PDDL domain models from example plan scripts and associated initial and goal states. It is aimed at helping knowledge engineers create a new domain model, as the authors maintain that, after learning, the model needs to be hand-crafted to remove bugs. Another system, LOCM, exploits the assumption of an object-centred domain to enable it to learn from plan scripts only. As with LAMP, LOCM outputs a model in a PDDL format, but it inputs only training plan scripts: it does not require representations of initial and goal states, or any descriptions of predicates, object classes, states etc. In the context of an engineering process, training plans would therefore be considered part of the requirements specification: they would be examples of the kinds of plans that the system would be required to generate. For this class of learning system, the concept of quality of the domain model is key to being able to evaluate the learning process.
+
+Assessing the quality of the domain model is naturally part of the verification and validation (V&V) processes of the overall planning system. The importance of V&V in domain models for planning has long been recognised in both domain independent work (McCluskey and Porteous 1997) and more specifically in space applications (Penix et al. 1998). Ways to assess the quality of a domain model can be classed into two types –dynamic and static– in a similar way to investigating program code quality. In practice, debugging and validating the domain model is invariably done using dynamic testing, i.e testing the ability to execute a planner with a domain model and a particular problem instance. This dynamic view of V&V of the domain model is taken in the work of Bensalem et al. (Bensalem et al. 2014). The authors focus on model checking, a method often used to test formal specifications, that exhaustively checks all reachable states, to test whether a path can be found to a goal. Model checking is not feasible for larger domain models, however, as the state space to be explored can be astronomical. What states may be reachable depends on the starting position of the domain model checking process. In other words, the process works with a fixed initial state, whereas in AI Planning we need to investigate the domain model over a range of initial states.
+
+Here we consider *static* as well as *dynamic* properties of syntactically correct domain models, and through these, introduce notions of quality. In the style of software quality domain models and software metrics, we define three attributes of domain models (accuracy, consistency, and completeness), one of a domain model’s encoding language (adequacy), and one of a domain model-planner pairing (operationality). These attributes (and metrics related to them) are intended to be used to investigate issues in the engineering of domain models, to be embedded in knowledge engineering tools, and hence to contribute to the overall validation and verification of the planning system.
+
+<figure id="fig:KEproperties" data-latex-placement="t">
+<div class="center">
+<img src="figures/properties.png" />
+</div>
+<figcaption>An overview of the introduced domain model properties, and how they relate with domain requirements, planning engine, (potentially) generated plans, the current knowledge model, and the exploited language.</figcaption>
+</figure>
+
+Figure <a href="#fig:KEproperties" data-reference-type="ref" data-reference="fig:KEproperties">2</a> shows the introduced domain model properties, and the way in which they relate with the aspects and elements involved in the knowledge engineering process of planning applications, i.e., the domain requirements, the planning engine, the resulting (potentially) generated solutions plans, the current knowledge model, and the exploited model language.
+
+## Consistency and Accuracy
+
+Let us assume the knowledge model contains a set of logical expressions. We will take a model-theoretic approach to the semantics of domain models and problem instances, and use this to form the property definitions as shown in Figure 2. An interpretation of the planning knowledge model is a mapping of its components to features (objects, relations, etc.) in some application domain. Facts in an initial state then become simple assertions, and ground operators then become more complex assertions about when it is possible to execute an action, and what effects the action has, in the application domain. Clearly we are interested in knowledge models that have an interpretation given by the requirements specification that makes the assertions in the model true.
+
+<div class="definition">
+
+A knowledge model is **consistent** if there exists *at least one* interpretation that makes all its assertions true.
+
+</div>
+
+Consistency is checking whether there is *any* interpretation that can make the planning domain knowledge true, and therefore can be considered simply as a property of the knowledge model. Consistency checks are therefore application-independent. They can spot obvious but common errors, e.g. if the domain knowledge admits a state which contains both a fact and the fact’s negation, then no interpretation can make the state true, and hence no interpretation can satisfy it. Or again, if the operator in Figure 1 contained as an additional precondition the term *(not (at ?obj ?loc))* then no interpretation could satisfy it, and hence the operator could never be grounded into a usuable action.
+
+We can widen this definition to **accuracy** by considering the truth of the assertions when the interpretation is given by the requirements specification of the application at hand.
+
+<div class="definition">
+
+A knowledge model **accurately represents** part of the requirement specification if the interpretation given to it by mapping its components to features (objects, relations, etc.) in that specification, makes all assertions in the knowledge model true.
+
+</div>
+
+Consistency is thus a special case of accuracy. Accuracy is an attribute of the knowledge model, related to application domain features considered as part of the requirements specification.
+
+Verifying accuracy is essentially an informal process if the requirements are described informally. If the requirements are already encoded in some formal language, then a knowledge model is accurate if the requirements provide a *model* of the knowledge (in the sense that the knowledge model is an abstract algebra, and the requirements a concrete algebra).
+
+## Use of the Properties in PDDL encodings
+
+In PDDL, a knowledge model is encoded as a domain file and a problem file. The dynamics that will allow the planner to generate a solution plan, that when executed from the initial state can reach the goal state, are described in the domain model file. To check the accuracy of operators in this file we could:
+
+- create all possible reachable groundings of operators, using the objects in the problem file;
+
+- map the logical expression in the precondition of each grounded schema to a set $`P`$ of relations and properties in the requirements;
+
+- map the logical expression in the effects to a set $`E`$ of relations and properties in the application; and
+
+- check that if $`P`$ is true in the application, then the action domain modelled could be executed, and if executed would make $`E`$ true.
+
+A similar process would be used to assess the accuracy of the problem instance contained in the problem file: it is a matter of checking that the initial state and goal maps to the problem embedded in the requirements specification.
+
+If a domain model is inaccurate, then it may be possible to create metrics to measure the inaccuracy. For example, in a PDDL domain model learning system such as LAMP (Zhuo et al. 2010), there is a need to evaluate the quality of the domain model learned, as part of the learning tools’ evaluation. Using a comparison with a hand-crafted domain model, the authors judge the accuracy of the domain model by counting the number of missing predicates in the learned domain model. To relate it to our definition, the hand-crafted domain model takes the role of part of the requirements –in this case these requirements are themselves stated precisely in a formal language– though it is a matter for future research to discover sound ways of measuring differences when comparing two domain models  (Shoeeb and McCluskey 2011).
+
+As a rule of thumb, if all the considered problem instances are shown to be inconsistent in a similar way, it may be argued that the domain model is inconsistent as well. On the other hand, if the consistency of a domain model is merely assessed by analysing the consistency of problems, the fact that no inconsistencies have been identified in such a set of considered problems, is not sufficient for claiming that the domain model is consistent for every possible problem from the domain.
+
+## Completeness
+
+In software engineering, the completeness of formal specifications has been recognised as a difficult but important topic that is best tackled in specific types of application (e.g., Leveson deals with process control systems using a check-list (Leveson 2000)). For automated planning, we introduce the following definition:
+
+<div class="definition">
+
+Given a specific problem instance and a domain model, and $`I`$ their interpretation mapping to the requirements specification, then the domain model is **complete** if the following conditions hold:
+
+- \(i\) for any solution plan $`S`$ for problem instance $`P`$ that can be formed from ground operators in the domain model, $`I(S)`$ is an acceptable solution for $`I(P)`$ in the requirements;
+
+- \(ii\) the converse is also true, that is, for any acceptable solution $`S'`$ to problem $`I(P)`$ there exists a solution plan $`S`$ derivable from the domain model for problem $`P`$ such and $`I(S) = S'`$.
+
+</div>
+
+In practice, the requirements would contain a set of problems $`P_1 .. P_n`$ requiring solution for a fixed domain model (DM), hence each $`P_{i}DM`$ would need to be complete in this sense. As an example, failing to include operator schema in a domain model which are necessary to provide solutions, cause incompleteness. Using these definitions, it is possible to find domain models which are complete but not accurate. This is so because, given a complete domain model, it would be possible to add a construction (e.g., an extra operator) that interpreted to something false in the requirement specification, but which never interfered in the solutions of required problems to be solved.
+
+## Adequacy
+
+Adequacy is a relationship between the requirements and the language in which the domain model is encoded. Given the fact that requirements cannot be changed or (usually) easily modified, we define the adequacy on the basis of the chosen language.
+
+<div class="definition">
+
+A language is **adequate** with respect to a requirements specification if it has the expressive power to represent the requirements within a domain model in sufficient detail so that a complete domain model can be expressed.
+
+</div>
+
+Adequacy is related to the level of granularity needed by the requirements, and derives from the idea of representational or expressive adequacy of a knowledge representation language. As many extensions of PDDL have been introduced in the last decades, each of them extending the expressive power of the language, an obvious example of inadequacy is where we might use basic PDDL, that does not allow to represent any sort of numerical or temporal information, but where the requirements demand that actions have a specific temporal duration.
+
+It should be noted that the completeness of a domain model depends on language adequacy. A domain model could be accurate (all the features present conform to the requirements, in the sense that their interpretation is true), but it may be the case that some requirements cannot be represented at all. Hence, the completeness of a domain model may be prevented because of an inadequate language.
+
+## Operationality
+
+In the automated planning and scheduling literature, the validation of a domain model is often solely based on a test of whether it will lead to acceptable behaviour in a planning and scheduling or application system (Long et al. 2009; Shah et al. 2013), that is, if an acceptable plan can be output. In fact, given the definition of completeness we introduced in Section <a href="#completeness" data-reference-type="ref" data-reference="completeness">5.3</a>, the above mentioned informal definition of operationality can be seen as a weak form of completeness. However, there are normally many encodings of any given domain model that would pass this test, but some encodings lead to much more efficiently generated solutions than others. In our applied work on Urban Traffic Control, for example, we showed that, using the *same* planner, improving the efficiency of the encoding considerably enhanced the scope of the problem instances that the planner could solve (McCluskey and Vallati 2017).
+
+Given that a complete domain model exists, there will always be ways of re-representing the domain model without compromising completeness. These domain models may give different results when input to a planner: for example, some may not satisfy some real time constraints in the requirements of the application domain. In this sense, operationality is also a relationship partly dependent on the choice of the planning engine.
+
+More generally, it is also possible that two distinct domain models are complete, but one leads to a more efficient implementation, or better quality plans. Hence, the process of finding an acceptable plan in an application depends not only on the strategy used by the planner, but also the domain model. In particular, if the model is not accurate, then the planner will generate flawed plans or no plans at all.
+
+The speed of plan generation can be affected dramatically under such circumstances. For instance, case studies have shown that fixing and refining the domain model itself (e.g., adding additional relevant knowledge) can improve the performance of planners, without modifying the planners and their search mechanism (<span class="nocase">Vaquero et al.</span> 2010). In addition, works like (Huang et al. 1999; Bacchus and Kabanza 2000; Rosa and McIlraith 2011; Doherty and Kvarnstram 2001) show that adding relevant, redundant constraints (in the form of control knowledge and rules) in the domain model can also speed up planning engines, thus provide a solution plan in a shorter CPU-time. Moreover, it is worth reminding that CPU-time is not the only resource that can be constrained in requirements: RAM and hard drive usage, for instance, can represent critical resources as well.
+
+For a given planner and requirements specification, we define *Operationality* as an attribute of a domain model and a planning engine $`E`$ as follows.
+
+<div class="definition">
+
+A domain model is **operational** with respect to planning engine $`E`$ if $`E`$ produces a solution $`S`$ to a problem instance $`P`$ with acceptable resource bounds, such that $`I(S)`$ is an acceptable solution to $`I(P)`$ according to the requirements.
+
+</div>
+
+In this context, acceptable resource bounds can be defined –for instance– in terms of runtime, memory usage, number of CPUs, etc. Of course, it is assumed that such resource bounds allow the planning engine $`E`$ to run properly. From this perspective, the operationality property of a domain model can also change over time, as acceptable resource bounds may be reduced –due to modified application requirements–, the planning engine can be substituted, or the machine on which the planning engine is executed may be changed. Since planning engines’ performance can be significantly affected by the hardware and software configuration of the exploited machine (Howe and Dahlman 2002), it may also be the case that exogenous events –such as a major release of a compiler, or a new version of an operating system– can impact on the operationality of a given domain model, with regards to a considered planning engine. Note that the definition does not demand that the planner outputs *all* the acceptable solutions; this is somewhat infeasible computationally, hence we have a weaker definition that is more in tune with practice.
+
+Many state-of-the-art domain-independent PDDL planners automatically investigate operationality (as well as performing checks that help promote confidence in the consistency or accuracy of a knowledge model). They exploit a pre-processing step –such as the reachability analysis– for assessing whether the specified goals can be achieved by exploiting the available actions, and objects described in the initial state. While this pre-processing step can be incomplete, for the sake of planning efficiency, recent works have been focused on providing formal and complete unsolvability proofs, under the form of *certificates*, of a considered planning problem (Eriksson et al. 2017). Furthermore, Göbelbecker et al. (Göbelbecker et al. 2010) introduced an approach that, given a problem that is unsolvable (i.e., inconsistent), can suggest how to modify the model in order to make it solvable. Finally, there are tools such as Torchlight (Hoffmann 2011) which focus on investigating the shape of the search space for some well-known heuristics approaches. This sort of techniques can already be fruitfully exploited for obtaining an overview of the consistency of a problem model, described in PDDL and, implicitly, to investigate also the domain model.
+
+# Discussion
+
+One key question is how well a modelling language supports the pursuit of forming high quality knowledge models, and particularly domain models. Do the language features support the faithful engineering of a model? PDDL, for example, was shown to not be too good in this case (McCluskey 2003) primarily because there are few inbuilt constructs such as state invariants which help cut down on bugs. *The weakness in using PDDL for knowledge engineering is that there is typically much meta knowledge left implicit that governs what is an acceptable state or problem instance in an application, and what is not, which cannot be captured by the PDDL. In an application, this meta knowledge can be stated as a set of invariants on planning states, and proves very useful in checking the validity of problem instances, but must be stated within another formalism.*
+
+<figure id="fig:pddlop" data-latex-placement="t">
+<pre><code>
+(:process keepinter
+  :parameters (?p - phase ?i - intersection)
+  :precondition (and 
+      (inter ?p) (contains ?i ?p)
+      (&lt; (intertime ?i) (interlimit ?p)  )
+   )
+   :effect (and
+      (increase (intertime ?i) (* #t 1 ) )
+   ))
+   </code></pre>
+<figcaption>An example of a process in PDDL+ which models time passing between phases of traffic signals in a road intersection (the time between phases is called the inter-green time)</figcaption>
+</figure>
+
+Another question is, do the definitions of the key criteria easily generalise to more expressive languages.
+
+Consider PDDL+. this is a language for encoding domain models which contain processes, events and continuous variables, as well as actions and discrete variables. An example of a simple PDDL+ process definition is given in Figure <a href="#fig:pddlop" data-reference-type="ref" data-reference="fig:pddlop">3</a>. This models the passing of the inter-green time between two consecutive phases of traffic signals in a road intersection. While the general definition of accuracy for a PDDL+ model is still appropriate, the procedure to check PDDL given relies on there being a finite grounding of operators, which is not the case for a hybrid language containing continuous variables. Also, the operational semantics of PDDL+ is much more complex than that of classical planning, with problems to do with co-occurrence of actions and processes, and cascading of events, as is found in hybrid automata (Fox and Long 2006). Thus while the properties defined in the paper are still useful, checking the quality of such expressive models is more difficult.
+
+Consider the case of Multi Agent Planning: For multi-agent plan generation, the additional machinery required is the public/privacy nature of features (predicates, actions). There have been several schemes on how to deal with this, such as the use of features being either global to all agents, or restricted to one agent. We could localise the quality criteria to each agent, then look at the overall quality in terms of the sum of the individual. Plan generation can be conceptualised as each agent creating their own complete plan, and the public part of these plans being combined by a central agent in order to achieve the main goal. In this case, in contrast to the case for PDDL+, there needs to additional quality criteria to deal with the communication and/or privacy aspects. Additionally, concepts such operationally are more complex, since the execution of plans depends on more than one agent.
+
+# Conclusion
+
+In this paper we have investigated the role and nature of the planning domain model, and discussed its importance in the process of creating a planning application.
+
+Notions of the “quality” of a domain model are needed for many reasons, not least (i) to help engineers construct models, (ii) to underpin tools and environments that help in the process of creating models, (iii) to assist in the efficiency of planning, (iv) to assess action learning programs, (v) and to compare one domain model against another.
+
+We have introduced notions of consistency, accuracy, completeness, adequacy and operationality with respect to the formation of planning domain models and their associated problem instances. We have introduced a much-needed discussion on the subject, and explored the implications of these definitions as aspects of the quality of the planning knowledge model. Our future work will further explore these definitions and how they can be used to compare and contrast existing KEPS tools and methods.
+
+<div id="refs" class="references csl-bib-body hanging-indent">
+
+<div id="ref-ai2004mapgen" class="csl-entry">
+
+<span class="nocase">Ai-Chang, Mitchell, John Bresina, Len Charest, et al.</span> 2004. “Mapgen: Mixed-Initiative Planning and Scheduling for the Mars Exploration Rover Mission.” *IEEE Intelligent Systems* 19 (1): 8–12.
+
+</div>
+
+<div id="ref-bacchus2000using" class="csl-entry">
+
+Bacchus, Fahiem, and Froduald Kabanza. 2000. “Using Temporal Logics to Express Search Control Knowledge for Planning.” *Artificial Intelligence* 116 (1-2): 123–91.
+
+</div>
+
+<div id="ref-bensalem2014verification" class="csl-entry">
+
+Bensalem, Saddek, Klaus Havelund, and Andrea Orlandini. 2014. “Verification and Validation Meet Planning and Scheduling.” *International Journal on Software Tools for Technology Transfer* 16 (1): 1–12.
+
+</div>
+
+<div id="ref-bredeweg2008towards" class="csl-entry">
+
+<span class="nocase">Bredeweg, Bert, Paulo Salles, Anders Bouwer, et al.</span> 2008. “Towards a Structured Approach to Building Qualitative Reasoning Models and Simulations.” *Ecological Informatics* 3 (1): 1–12.
+
+</div>
+
+<div id="ref-ickeps16" class="csl-entry">
+
+Chrpa, Lukáš, Thomas L McCluskey, Mauro Vallati, and Tiago S Vaquero. 2017. “The Fifth International Competition on Knowledge Engineering for Planning and Scheduling: Summary and Trends.” *AI Magazine* 38 (1): 104–6.
+
+</div>
+
+<div id="ref-LOCM" class="csl-entry">
+
+Cresswell, Stephen, Thomas L. McCluskey, and Margaret M. West. 2013. “<span class="nocase">Acquiring planning domain models using LOCM</span>.” *Knowledge Engineering Review* 28 (2): 195–213.
+
+</div>
+
+<div id="ref-doherty2001talplanner" class="csl-entry">
+
+Doherty, Patrick, and Jonas Kvarnstram. 2001. “TALplanner: A Temporal Logic-Based Planner.” *AI Magazine* 22 (3): 95.
+
+</div>
+
+<div id="ref-malte17" class="csl-entry">
+
+Eriksson, Salome, Gabriele Röger, and Malte Helmert. 2017. “Unsolvability Certificates for Classical Planning.” *Proceedings of the International Conference on Planning and Scheduling (ICAPS)*.
+
+</div>
+
+<div id="ref-pddl+" class="csl-entry">
+
+Fox, Maria, and Derek Long. 2006. “Modelling Mixed Discrete-Continuous Domains for Planning.” *Journal of Artificial Intelligence Research* 27: 235–97.
+
+</div>
+
+<div id="ref-planning2" class="csl-entry">
+
+Geffner, Hector, and Blai Bonet. 2013. *A Concise Introduction to Models and Methods for Automated Planning*. Synthesis Lectures on Artificial Intelligence and Machine Learning. Morgan & Claypool Publishers.
+
+</div>
+
+<div id="ref-Nau:2004" class="csl-entry">
+
+Ghallab, Malik, Dana Nau, and Paolo Traverso. 2004. *Automated Planning: Theory & Practice*. Morgan Kaufmann Publishers.
+
+</div>
+
+<div id="ref-Ghallab_et_al98" class="csl-entry">
+
+Ghallab, M., A. Howe, C. Knoblock, et al. 1998. *PDDL - the Planning Domain Definition Language*. CVC TR-98-003/DCS TR-1165. Yale Center for Computational Vision; Control.
+
+</div>
+
+<div id="ref-DBLP:conf/aips/GobelbeckerKEBN10" class="csl-entry">
+
+Göbelbecker, Moritz, Thomas Keller, Patrick Eyerich, Michael Brenner, and Bernhard Nebel. 2010. “Coming up with Good Excuses: What to Do When No Plan Can Be Found.” *Proceedings of the International Conference on Automated Planning and Scheduling ICAPS*, 81–88.
+
+</div>
+
+<div id="ref-torchlight" class="csl-entry">
+
+Hoffmann, J. 2011. “Analyzing Search Topology without Running Any Search: On the Connection between Causal Graphs and h+.” *Journal of Artificial Intelligence Research* 41: 155–229.
+
+</div>
+
+<div id="ref-howe02" class="csl-entry">
+
+Howe, Adele E., and Eric Dahlman. 2002. “A Critical Assessment of Benchmark Comparison in Planning.” *Journal of Artificial Intelligence Research* 17 (1): 1–33.
+
+</div>
+
+<div id="ref-howey2004val" class="csl-entry">
+
+Howey, Richard, Derek Long, and Maria Fox. 2004. “VAL: Automatic Plan Validation, Continuous Effects and Mixed Initiative Planning Using PDDL.” *Proceedings of the 16th IEEE International Conference on Tools with Artificial Intelligence*, 294–301.
+
+</div>
+
+<div id="ref-huang+selman+kautz_99" class="csl-entry">
+
+Huang, Yi-Cheng, Bart Selman, and Henry Kautz. 1999. “Control Knowledge in Planning: Benefits and Tradeoffs.” *Proceedings of the Seventeenth National Conference on Artificial Intelligence, Orlando, FL*.
+
+</div>
+
+<div id="ref-Leves2000" class="csl-entry">
+
+Leveson, Nancy. 2000. “Completeness in Formal Specification Language Design for Process-Control Systems.” *Proceedings of the Third Workshop on Formal Methods in Software Practice*, 75–87.
+
+</div>
+
+<div id="ref-long2009planning" class="csl-entry">
+
+Long, Derek, Maria Fox, and Richard Howey. 2009. “Planning Domains and Plans: Validation, Verification and Analysis.” *Workshop on v&v of Planning and Scheduling Systems*.
+
+</div>
+
+<div id="ref-aipswk02" class="csl-entry">
+
+McCluskey, T. L. 2002. “<span class="nocase">Knowledge Engineering: Issues for the AI Planning Community (Keynote Talk)</span>.” *<span class="nocase">Proceedings of the AIPS Workshop on Knowledge Engineering Tools and Techniques for AI Planning</span>*.
+
+</div>
+
+<div id="ref-icaps03wk" class="csl-entry">
+
+McCluskey, T. L. 2003. “<span class="nocase">PDDL: A Language with a Purpose?</span>” *Proc. PDDL Workshop, ICAPS, Trento, Italy*.
+
+</div>
+
+<div id="ref-roadmap00" class="csl-entry">
+
+McCluskey, T. L., R. Aler, D. Borrajo, et al. 2003. “<span class="nocase">Knowledge Engineering for Planning Roadmap</span>.” *<span class="nocase">http://scom.hud.ac.uk/planet/home</span>*.
+
+</div>
+
+<div id="ref-aijMP97" class="csl-entry">
+
+McCluskey, T. L., and J. M. Porteous. 1997. “<span class="nocase">Engineering and Compiling Planning Domain Models to Promote Validity and Efficiency</span>.” *Artificial Intelligence* 95: 1–65.
+
+</div>
+
+<div id="ref-icaps17" class="csl-entry">
+
+McCluskey, Thomas L., and Mauro Vallati. 2017. “Embedding Automated Planning within Urban Traffic Management Operations.” *Proceedings of the International Conference on Automated Planning and Scheduling ICAPS*.
+
+</div>
+
+<div id="ref-mcdermott98pddl" class="csl-entry">
+
+Mcdermott, Drew, Malik Ghallab, Adele Howe, et al. 1998. *PDDL - The Planning Domain Definition Language*. CVC TR-98-003/DCS TR-1165, Yale Center for Computational Vision; Control.
+
+</div>
+
+<div id="ref-DBLP:journals/eswa/ParkinsonL15" class="csl-entry">
+
+Parkinson, Simon, and Andrew Peter Longstaff. 2015. “Multi-Objective Optimisation of Machine Tool Error Mapping Using Automated Planning.” *Expert Syst. Appl.* 42 (6): 3005–15.
+
+</div>
+
+<div id="ref-penix_et_al_98" class="csl-entry">
+
+Penix, J., C. Pecheur, and K. Havelund. 1998. “<span class="nocase">Using Model Checking to Validate AI Planner Domain Models</span>.” *Proceedings of the 23rd Annual Software Engineering Workshop*.
+
+</div>
+
+<div id="ref-PDDL_Studio" class="csl-entry">
+
+Plch, Tomas, Miroslav Chomut, Cyril Brom, and Roman Barták. 2012. “Inspect, Edit and Debug PDDL Documents: Simply and Efficiently with PDDL Studio.” *ICAPS12 System Demonstration*, 4.
+
+</div>
+
+<div id="ref-raimondi2009pdver" class="csl-entry">
+
+Raimondi, Franco, Charles Pecheur, and Guillaume Brat. 2009. *PDVer, a Tool to Verify PDDL Planning Domains*.
+
+</div>
+
+<div id="ref-rayner2005omg" class="csl-entry">
+
+Rayner, Manny, Beth Ann Hockey, Nikos Chatzichrisafis, and Kim Farrell. 2005. “OMG Unified Modeling Language Specification.” *Version 1.3,© 1999 Object Management Group, Inc*.
+
+</div>
+
+<div id="ref-riddle2011does" class="csl-entry">
+
+Riddle, Patricia J, Robert C Holte, and Michael W Barley. 2011. “Does Representation Matter in the Planning Competition?” *Proceedings of SARA*.
+
+</div>
+
+<div id="ref-de2011learning" class="csl-entry">
+
+Rosa, Tomás de la, and Sheila McIlraith. 2011. “Learning Domain Control Knowledge for TLPlan and Beyond.” *ICAPS 2011 Workshop on Planning and Learning*, 36–43.
+
+</div>
+
+<div id="ref-Schreiber:2000:KEM:347025" class="csl-entry">
+
+Schreiber, Guus T., and Hans Akkermans. 2000. *Knowledge Engineering and Management: The CommonKADS Methodology*. MIT Press.
+
+</div>
+
+<div id="ref-shah2013exploring" class="csl-entry">
+
+Shah, Mohammad Munshi Shahin, Lukas Chrpa, Diane E Kitchin, Thomas Leo McCluskey, and Mauro Vallati. 2013. “Exploring Knowledge Engineering Strategies in Designing and Modelling a Road Traffic Accident Management Domain.” *Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI)*.
+
+</div>
+
+<div id="ref-ShoeebPlanSig" class="csl-entry">
+
+Shoeeb, S, and TL McCluskey. 2011. “On Comparing Planning Domain Models.” *Proceedings of the Annual PLANSIG Workshop*, 92–94.
+
+</div>
+
+<div id="ref-ipc14" class="csl-entry">
+
+Vallati, Mauro, Lukáš Chrpa, Marek Grzes, Thomas L McCluskey, Mark Roberts, and Scott Sanner. 2015. “The 2014 International Planning Competition: Progress and Trends.” *AI Magazine* 36 (3): 90–98.
+
+</div>
+
+<div id="ref-ijcai2015effective" class="csl-entry">
+
+Vallati, Mauro, Frank Hutter, Lukáš Chrpa, and Thomas L McCluskey. 2015. “On the Effective Configuration of Planning Domain Models.” *Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI)*.
+
+</div>
+
+<div id="ref-aaai16" class="csl-entry">
+
+Vallati, Mauro, Daniele Magazzeni, Bart De Schutter, Lukáš Chrpa, and Thomas L McCluskey. 2016. “Efficient Macroscopic Urban Traffic Models for Reducing Congestion: A PDDL+ Planning Approach.” *The Thirtieth AAAI Conference on Artificial Intelligence (AAAI)*, 3188–94.
+
+</div>
+
+<div id="ref-vaquero2013itsimple" class="csl-entry">
+
+Vaquero, Tiago S, José R Silva, Flavio Tonidandel, and J Christopher Beck. 2013. “itSIMPLE: Towards an Integrated Design System for Real Planning Applications.” *The Knowledge Engineering Review* 28 (02): 215–30.
+
+</div>
+
+<div id="ref-vaquero2010improving" class="csl-entry">
+
+<span class="nocase">Vaquero, Tiago Stegun, José Reinaldo Silva, J Christopher Beck, et al.</span> 2010. “Improving Planning Performance through Post-Design Analysis.” *Proceedings of the 2010 Workshop on Scheduling and Knowledge Engineering for Planning and Scheduling (KEPS)*, 45–52.
+
+</div>
+
+<div id="ref-KEOD14" class="csl-entry">
+
+Wickler, Gerhard, Lukás Chrpa, and Thomas Leo McCluskey. 2014. “KEWI-a Knowledge Engineering Tool for Modelling AI Planning Tasks.” *Proceedings of KEOD*, 36–47.
+
+</div>
+
+<div id="ref-zhuo10" class="csl-entry">
+
+Zhuo, H. H., Q. Yang, D. H. Hu, and L. Li. 2010. “Learning Complex Action Models with Quantifiers and Logical Implications.” *Artificial Intelligence* 174 (18): 1540–69. [https://doi.org/DOI: 10.1016/j.artint.2010.09.007](<https://doi.org/DOI: 10.1016/j.artint.2010.09.007>).
+
+</div>
+
+</div>
+
+[^1]: http://icaps14.icaps-conference.org/workshops_tutorials/keps.html
+
+[^2]: http://icaps11.icaps-conference.org/workshops/vvps.html
+
+[^3]: http://icaps-conference.org/index.php/Main/Competitions
+
+[^4]: http://editor.planning.domains/
+
+[^5]: ICKEPS 2009. http://kti.mff.cuni.cz/ bartak/ICKEPS2009/
