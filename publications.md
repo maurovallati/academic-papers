@@ -17,14 +17,18 @@ Each paper is available as Markdown (easy to read with AI tools), PDF and BibTeX
 
 ### 2023
 
+- **On the Configuration of More and Less Expressive Logic Programs**. Carmine Dodaro, Marco Maratea, Mauro Vallati. Theory Pract. Log. Program.. 2023. [Markdown](papers/2023-tplp-configuration-more-less-expressive-logic/paper.md) · [BibTeX](papers/2023-tplp-configuration-more-less-expressive-logic/paper.bib) · [DOI](https://doi.org/10.1017/S1471068422000096)
+- **Improving Domain-Independent Heuristic State-Space Planning via plan cost predictions**. Francesco Percassi, Alfonso Emilio Gerevini, Enrico Scala, Ivan Serina, Mauro Vallati. J. Exp. Theor. Artif. Intell.. 2023. [Markdown](papers/2023-jetai-improving-domain-independent-heuristic-state/paper.md) · [BibTeX](papers/2023-jetai-improving-domain-independent-heuristic-state/paper.bib) · [DOI](https://doi.org/10.1080/0952813X.2021.1970239)
 - **A Practical Approach to Discretised PDDL+ Problems by Translation to Numeric Planning**. Francesco Percassi, Enrico Scala, Mauro Vallati. J. Artif. Intell. Res.. 2023. [Markdown](papers/2023-jair-practical-approach-discretised-pddl-problems/paper.md) · [PDF](papers/2023-jair-practical-approach-discretised-pddl-problems/paper.pdf) · [BibTeX](papers/2023-jair-practical-approach-discretised-pddl-problems/paper.bib) · [DOI](https://doi.org/10.1613/JAIR.1.13904)
 - **Reformulation techniques for automated planning: a systematic review**. Diaeddin Alarnaouti, George Baryannis, Mauro Vallati. Knowl. Eng. Rev.. 2023. [Markdown](papers/2023-ker-reformulation-techniques-automated-planning-systematic/paper.md) · [BibTeX](papers/2023-ker-reformulation-techniques-automated-planning-systematic/paper.bib) · [DOI](https://doi.org/10.1017/S0269888923000097)
 ### 2022
 
+- **The deceitful Connected and Autonomous Vehicle: Defining the concept, contextualising its dimensions and proposing mitigation policies**. Alexandros Nikitas, Simon Parkinson, Mauro Vallati. Transport Policy. 2022. [Markdown](papers/2022-tp-deceitful-connected-autonomous-vehicle-defining/paper.md) · [BibTeX](papers/2022-tp-deceitful-connected-autonomous-vehicle-defining/paper.bib) · [DOI](https://doi.org/10.1016/j.tranpol.2022.04.011)
 - **Leveraging process mining for modeling progression trajectories in amyotrophic lateral sclerosis**. Erica Tavazzi, Roberto Gatta, Mauro Vallati, Stefano Cotti Piccinelli, Massimiliano Filosto, Alessandro Padovani, Maurizio Castellano, Barbara Di Camillo. BMC Medical Informatics Decis. Mak.. 2022. [Markdown](papers/2022-bmc-leveraging-process-mining-modeling-progression/paper.md) · [BibTeX](papers/2022-bmc-leveraging-process-mining-modeling-progression/paper.bib) · [DOI](https://doi.org/10.1186/S12911-023-02113-7)
 - **Planning with Critical Section Macros: Theory and Practice**. Lukás Chrpa, Mauro Vallati. J. Artif. Intell. Res.. 2022. [Markdown](papers/2022-jair-planning-critical-section-macros-theory/paper.md) · [BibTeX](papers/2022-jair-planning-critical-section-macros-theory/paper.bib) · [DOI](https://doi.org/10.1613/JAIR.1.13269)
 ### 2021
 
+- **Effective grounding for hybrid planning problems represented in PDDL+**. Enrico Scala, Mauro Vallati. Knowl. Eng. Rev.. 2021. [Markdown](papers/2021-ker-effective-grounding-hybrid-planning-problems/paper.md) · [BibTeX](papers/2021-ker-effective-grounding-hybrid-planning-problems/paper.bib) · [DOI](https://doi.org/10.1017/S0269888921000072)
 - **On the Importance of Domain Model Configuration for Automated Planning Engines**. Mauro Vallati, Lukás Chrpa, Thomas Leo McCluskey, Frank Hutter. J. Autom. Reason.. 2021. [Markdown](papers/2021-jar-importance-domain-model-configuration-automated/paper.md) · [BibTeX](papers/2021-jar-importance-domain-model-configuration-automated/paper.bib) · [DOI](https://doi.org/10.1007/S10817-021-09592-1)
 ### 2020
 
@@ -36,6 +40,15 @@ Each paper is available as Markdown (easy to read with AI tools), PDF and BibTeX
 
 - **What you always wanted to know about the deterministic part of the International Planning Competition (IPC) 2014 (but were too afraid to ask)**. Mauro Vallati, Lukáš Chrpa, Thomas L. Mccluskey. The Knowledge Engineering Review. 2018. [Markdown](papers/2018-ker-what-you-always-wanted-know/paper.md) · [BibTeX](papers/2018-ker-what-you-always-wanted-know/paper.bib) · [DOI](https://doi.org/10.1017/S0269888918000012)
 - **On the impact of configuration on abstract argumentation automated reasoning**. Federico Cerutti, Mauro Vallati, Massimiliano Giacomin. Int. J. Approx. Reason.. 2018. [Markdown](papers/2018-ijar-impact-configuration-abstract-argumentation-automated/paper.md) · [BibTeX](papers/2018-ijar-impact-configuration-abstract-argumentation-automated/paper.bib) · [DOI](https://doi.org/10.1016/J.IJAR.2017.10.002)
+### 2017
+
+- **Static and Dynamic Portfolio Methods for Optimal Planning: An Empirical Analysis**. Mattia Rizzini, Chris Fawcett, Mauro Vallati, Alfonso Emilio Gerevini, Holger H. Hoos. Int. J. Artif. Intell. Tools. 2017. [Markdown](papers/2017-ijait-static-dynamic-portfolio-methods-optimal/paper.md) · [BibTeX](papers/2017-ijait-static-dynamic-portfolio-methods-optimal/paper.bib) · [DOI](https://doi.org/10.1142/S0218213017600065)
+- **An Efficient Java-Based Solver for Abstract Argumentation Frameworks: jArgSemSAT**. Federico Cerutti, Mauro Vallati, Massimiliano Giacomin. Int. J. Artif. Intell. Tools. 2017. [Markdown](papers/2017-ijait-efficient-java-solver-abstract-argumentation/paper.md) · [BibTeX](papers/2017-ijait-efficient-java-solver-abstract-argumentation/paper.bib) · [DOI](https://doi.org/10.1142/S0218213017500026)
+
+### 2016
+
+- **Identifying and Exploiting Features for Effective Plan Retrieval in Case-Based Planning**. Mauro Vallati, Ivan Serina, Alessandro Saetti, Alfonso Emilio Gerevini. Fundam. Informaticae. 2016. [Markdown](papers/2016-fi-identifying-exploiting-features-effective-plan/paper.md) · [BibTeX](papers/2016-fi-identifying-exploiting-features-effective-plan/paper.bib) · [DOI](https://doi.org/10.3233/FI-2016-1447)
+
 
 ## Conference papers
 
