@@ -42,11 +42,13 @@ Each paper is available as Markdown (easy to read with AI tools), PDF and BibTeX
 - **On the impact of configuration on abstract argumentation automated reasoning**. Federico Cerutti, Mauro Vallati, Massimiliano Giacomin. Int. J. Approx. Reason.. 2018. [Markdown](papers/2018-ijar-impact-configuration-abstract-argumentation-automated/paper.md) · [BibTeX](papers/2018-ijar-impact-configuration-abstract-argumentation-automated/paper.bib) · [DOI](https://doi.org/10.1016/J.IJAR.2017.10.002)
 ### 2017
 
+- **The Fifth International Competition on Knowledge Engineering for Planning and Scheduling: Summary and Trends**. Lukás Chrpa, Thomas Leo McCluskey, Mauro Vallati, Tiago Vaquero. AI Mag.. 2017. [Markdown](papers/2017-m-fifth-international-competition-knowledge-engineering/paper.md) · [BibTeX](papers/2017-m-fifth-international-competition-knowledge-engineering/paper.bib) · [DOI](https://doi.org/10.1609/AIMAG.V38I1.2719)
 - **Static and Dynamic Portfolio Methods for Optimal Planning: An Empirical Analysis**. Mattia Rizzini, Chris Fawcett, Mauro Vallati, Alfonso Emilio Gerevini, Holger H. Hoos. Int. J. Artif. Intell. Tools. 2017. [Markdown](papers/2017-ijait-static-dynamic-portfolio-methods-optimal/paper.md) · [BibTeX](papers/2017-ijait-static-dynamic-portfolio-methods-optimal/paper.bib) · [DOI](https://doi.org/10.1142/S0218213017600065)
 - **An Efficient Java-Based Solver for Abstract Argumentation Frameworks: jArgSemSAT**. Federico Cerutti, Mauro Vallati, Massimiliano Giacomin. Int. J. Artif. Intell. Tools. 2017. [Markdown](papers/2017-ijait-efficient-java-solver-abstract-argumentation/paper.md) · [BibTeX](papers/2017-ijait-efficient-java-solver-abstract-argumentation/paper.bib) · [DOI](https://doi.org/10.1142/S0218213017500026)
 
 ### 2016
 
+- **Summary Report of The First International Competition on Computational Models of Argumentation**. Matthias Thimm, Serena Villata, Federico Cerutti, Nir Oren, Hannes Strass, Mauro Vallati. AI Mag.. 2016. [Markdown](papers/2016-m-summary-report-first-international-competition/paper.md) · [BibTeX](papers/2016-m-summary-report-first-international-competition/paper.bib) · [DOI](https://doi.org/10.1609/AIMAG.V37I1.2640)
 - **Identifying and Exploiting Features for Effective Plan Retrieval in Case-Based Planning**. Mauro Vallati, Ivan Serina, Alessandro Saetti, Alfonso Emilio Gerevini. Fundam. Informaticae. 2016. [Markdown](papers/2016-fi-identifying-exploiting-features-effective-plan/paper.md) · [BibTeX](papers/2016-fi-identifying-exploiting-features-effective-plan/paper.bib) · [DOI](https://doi.org/10.3233/FI-2016-1447)
 
 

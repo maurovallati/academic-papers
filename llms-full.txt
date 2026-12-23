@@ -1,6 +1,6 @@
 # Publications — full text
 
-42 papers. Each one starts with a line of '=' and its citation details.
+44 papers. Each one starts with a line of '=' and its citation details.
 
 ================================================================================
 Title: Sustainability and Willingness to Pay: A Review of Approaches in Urban Mobility and Climate Change Resilience
@@ -46206,3 +46206,259 @@ Xu, Lin, Frank Hutter, Jonathan Shen, Holger H. Hoos, and Kevin Leyton-Brown. 20
 [^2]: For domain models in which action cost is not explicitly enabled, every operator $`o`$ has an implicit $`\mbox{\it cost}(o)`$ of 1.
 
 [^3]: https://www.westgrid.ca/support/systems/orcinus
+
+================================================================================
+Title: Summary Report of The First International Competition on Computational Models of Argumentation
+Authors: Matthias Thimm, Serena Villata, Federico Cerutti, Nir Oren, Hannes Strass, Mauro Vallati
+Published in: AI Mag. (2016)
+DOI: https://doi.org/10.1609/AIMAG.V37I1.2640
+Version: Author accepted manuscript
+Source: papers/2016-m-summary-report-first-international-competition/paper.md
+================================================================================
+
+> **Author accepted manuscript.** Matthias Thimm, Serena Villata, Federico Cerutti, Nir Oren, Hannes Strass, Mauro Vallati. Summary Report of The First International Competition on Computational Models of Argumentation. AI Mag., 2016.
+> Published version: https://doi.org/10.1609/AIMAG.V37I1.2640
+
+# Summary Report of The First International Competition on Computational Models of Argumentation
+
+Matthias Thimm, Serena Villata, Federico Cerutti, Nir Oren, Hannes Strass, Mauro Vallati
+
+> We review the First International Competition on Computational Models of Argumentation (ICMMA’15). The competition evaluated submitted solvers performance on four different computational tasks related to solving abstract argumentation frameworks. Each task evaluated solvers in ways that pushed the edge of existing performance by introducing new challenges. Despite being the first competition in this area, the high number of competitors entered, and differences in results, suggest that the competition will help shape the landscape of ongoing developments in argumentation theory solvers.
+
+# Introduction
+
+Computational models of argumentation are an active research discipline within Artificial Intelligence that has grown since the beginning of the 1990s (Dung 1995). While still a young field when compared to areas such as SAT solving and Logic Programming, the argumentation community is very active, with a conference series (COMMA, which began in 2006) and a variety of workshops and special issues of journals. Argumentation has also worked its way into a variety of applications. For example, Williams et al. ((2015)) described how argumentation techniques are used for recommending cancer treatments, while Toniolo et al. ((2015)) detail how argumentation-based techniques can support critical thinking and collaborative scientific inquiry or intelligence analysis.
+
+Many of the problems that argumentation deals with are computationally difficult, and applications utilising argumentation therefore require efficient solvers. To encourage this line of research, we organised the First International Competition on Computational Models of Argumentation (ICCMA), with the intention of assessing and promoting state of the art solvers for abstract argumentation problems, and to identify families of challenging benchmarks for such solvers.
+
+The objective of ICCMA’15 is to allow researchers to compare the performance of different solvers systematically on common benchmarks and rules. Moreover, as witnessed by competitions in other AI disciplines such as planning and SAT solving, we see ICCMA as a new pillar of the community which provides information and insights on the current state of the art, and highlights future challenges and developments.
+
+This article summarises the first ICCMA held in 2015 (ICCMA’15). In this competition, solvers were invited to address standard decision and enumeration problems of abstract argumentation frameworks (Dunne and Wooldridge 2009). Solvers’ performance is evaluated based on their time taken to provide a correct solution for a problem; incorrect results were discarded. More information about the competition, including complete results and benchmarks, can be found on the ICCMA website.
+
+# Tracks
+
+In abstract argumentation (Dung 1995), a directed graph $`(A,R)`$ is used as knowledge representation formalism, where the set of nodes $`A`$ are identified with the arguments under consideration and $`R`$ represents a conflict-relation between arguments, i. e., $`aRb`$ for $`a,b\in A`$ if $`a`$ is a counterargument for $`b`$. The framework is abstract because the content of the arguments is left unspecified. They could, for example, consist of a chain of logical deductions from logic programming with defeasible rules (Simari 1992); a proof for a theorem in classical logic (Besnard and Hunter 2007); or an informal presumptive reason in favour of some conclusion (Walton et al. 2008). The notion of conflict then depends on the chosen formalisation. Irrespective of the precise formalisation used, one can identify a subset of arguments that can be collectively accepted given inter-argument conflicts. Such a subset is referred to as an *extension*, and (Dung 1995) defined four commonly used argumentation semantics  namely the complete (<span class="sans-serif">CO</span>), preferred (<span class="sans-serif">PR</span>), grounded (<span class="sans-serif">GR</span>), and stable (<span class="sans-serif">ST</span>) semantics  each of which define an extension differently. More precisely, a complete extension is a set of arguments which do not attack each other, and in which arguments defend each other; a preferred extension is a maximal (w.r.t. set inclusion) complete extension; the grounded extension is the minimal (w.r.t. set inclusion) complete extension; and a stable extension is a complete extension such that each argument not in the extension is attacked by at least one argument within the extension.
+
+The competition was organized around four computational tasks of abstract argumentation:
+
+1.  Given an abstract argumentation framework, determine some extension (<span class="sans-serif">SE</span>)
+
+2.  Given an abstract argumentation framework, determine all extensions (<span class="sans-serif">EE</span>)
+
+3.  Given an abstract argumentation framework and some argument, decide whether the given argument is contained in some extension (<span class="sans-serif">DC</span>)
+
+4.  Given an abstract argumentation framework and some argument, decide whether the given argument is contained in all extensions (<span class="sans-serif">DS</span>)
+
+Combining these four different tasks with the four semantics discussed above yields a total of 16 tracks that constituted ICCMA’15. Each submitted solver was free to support any number of these tracks.
+
+# Participants
+
+The competition received 18 solvers from research groups in Austria, China, Cyprus, Finland, France, Germany, Italy, Romania, and UK, of which eight were submitted to all tracks. The solvers used a variety of approaches and programming languages to solve the competition tasks. In particular, five solvers were based on transformations of argumentation problems to SAT, three on transformations to ASP, two on CSP, and eight were built on tailor-made algorithms. Seven solvers were implemented in C/C++, four in Java, two used shell-scripts for translations to other formalisms, and the remaining solvers were implemented in Haskell, Lisp, Prolog, Python, and Go.
+
+All participants were required to submit the source code of their solver, which was made freely available after the competition, to foster independent evaluation and exploitation in research or real-world scenarios, and to hopefully allow for further refinements.
+
+Submitted solvers were required to support the *probo* (Cerutti et al. 2014) command line interface, which was specifically designed for running and comparing solvers within ICCMA.
+
+# Performance Evaluation
+
+Each solver was evaluated over $`N`$ different argumentation graph instances within each track ($`N=192`$ for <span class="sans-serif">SE</span> and <span class="sans-serif">EE</span>, and 576 for <span class="sans-serif">DC</span> and <span class="sans-serif">DS</span>). Instances were generated with the intention of being challenging  one group of instances was generated so as to contain a large grounded extension and few extensions in the other semantics. This group’s graphs were large (1224 to 9473 arguments), and challenged solvers which scaled poorly (i.e., those which used combinatorial approaches for computing extensions). A second group of instances was smaller (141 to 400 arguments), but had a rich structure of stable, preferred, and complete extensions (up to 159 complete extensions for the largest graphs) and thus provided combinatorial challenges for solvers relying on simple search-based algorithms. A final group contained medium-sized graphs (185 to 996 arguments), and featured many strongly connected components with many extensions. This group was particularly challenging for solvers not able to decompose the graph into smaller components.
+
+Each solver was given 10 minutes to solve an instance. For each correctly and timely solved instance the solver received one point, and a ranking for each track was obtained based on points scored on all its instances. Ties were broken by considering total runtime on all instances. Additionally, a global ranking of the solvers across all tracks was generated by computing the Borda count of all solvers in all tracks.
+
+# Results and Concluding Remarks
+
+The obtained rankings for all 16 tracks can be found on the competition website. The global ranking identified the following top three solvers:
+
+1.  CoQuiAAS
+
+2.  ArgSemSAT
+
+3.  LabSATSolver
+
+Another solver, Cegartix, participated in only three tracks (<span class="sans-serif">SE-PR</span>, <span class="sans-serif">EE-PR</span>, <span class="sans-serif">DS-PR</span>), but came top in all of these. It is interesting to note that these four solvers are based on SAT-solving techniques. Additionally, an Answer Set Programming based solver (ASPARTIX-D) came first in the four tracks related to the stable semantics; there is a strong relationship between these semantics and the answer set semantics which probably explains its strength in these tracks. Information on the solvers and their authors can also be found on the homepage of the competition.
+
+Given the success of the competition, a second iteration will take place in 2017 with an extended number of tracks.
+
+<div class="thebibliography">
+
+Besnard, P., and Hunter, A. . . MIT Press.
+
+Cerutti, F.; Oren, N.; Strass, H.; Thimm, M.; and Vallati, M. . A benchmark framework for a computational argumentation competition. 459.
+
+Cerutti, F.; Oren, N.; Strass, H.; Thimm, M.; and Vallati, M. . : Supplementary notes on probo.
+
+Dung, P. M. . . 77(2):321.
+
+Dunne, P. E., and Wooldridge, M. . . In Rahwan, I., and Simari, G., eds., *Argumentation in AI*. Springer-Verlag. chapter 5, 85.
+
+Simari, G. . . 53:125.
+
+Toniolo, A.; Norman, T. J.; Etuk, A.; Cerutti, F.; Ouyang, R. W.; Srivastava, M.; Oren, N.; Dropps, T.; Allen, J. A.; and Sullivan, P. . . In *Proceedings of the 14th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2015)*, 781.
+
+Walton, D. N.; Reed, C.; and Macagno, F. . . Cambridge University Press, NY.
+
+Williams, M.; Liu, Z. W.; Hunter, A.; and Macbeth, F. . 87(3):290.
+
+</div>
+
+# Short Bios
+
+**Matthias Thimm** is a senior lecturer at the Universität Koblenz-Landau, Germany. His main research interests are in knowledge representation and reasoning, particularly on aspects of uncertainty and inconsistency.
+
+**Serena Villata** is a researcher at CNRS, France. Her main research interests are in knowledge representation and reasoning, particularly in argumentation theory, normative systems, and the semantic web.
+
+**Federico Cerutti** is a lecturer at Cardiff University, UK. His main research interests are in knowledge representation and reasoning, and in computational models of trust.
+
+**Nir Oren** is a senior lecturer at the University of Aberdeen, UK. His research interests lie in the area of agreement technologies, with specific interests in argumentation, normative reasoning, and trust and reputation systems.
+
+**Hannes Strass** is a postdoctoral researcher at Leipzig University, Germany. His main research interest is in logic-based knowledge representation and reasoning.
+
+**Mauro Vallati** is a research fellow at the PARK research group of the University of Huddersfield, United Kingdom. His main research interest is in AI planning. He was co-organiser of the 2014 edition of the International Planning Competition (IPC).
+
+<div id="refs" class="references csl-bib-body hanging-indent">
+
+<div id="ref-Besnard2008" class="csl-entry">
+
+Besnard, Philippe, and Anthony Hunter. 2007. *<span class="nocase">Elements of argumentation</span>*. MIT Press. <https://doi.org/10.7551/mitpress/9780262026437.001.0001>.
+
+</div>
+
+<div id="ref-probo" class="csl-entry">
+
+Cerutti, Federico, Nir Oren, Hannes Strass, Matthias Thimm, and Mauro Vallati. 2014. “A Benchmark Framework for a Computational Argumentation Competition.” *Proceedings of the 5th International Conference on Computational Models of Argument*, 459–60.
+
+</div>
+
+<div id="ref-dung1995" class="csl-entry">
+
+Dung, Phan Minh. 1995. “<span class="nocase">On the Acceptability of Arguments and Its Fundamental Role in Nonmonotonic Reasoning, Logic Programming, and n-Person Games</span>.” *Artificial Intelligence* 77 (2): 321–57.
+
+</div>
+
+<div id="ref-dw:2009" class="csl-entry">
+
+Dunne, Paul E., and Michael Wooldridge. 2009. “<span class="nocase">Complexity of abstract argumentation</span>.” Chap. 5 in *Argumentation in AI*, edited by I Rahwan and G Simari. Springer-Verlag.
+
+</div>
+
+<div id="ref-Simari1992" class="csl-entry">
+
+Simari, G. 1992. “<span class="nocase">A mathematical treatment of defeasible reasoning and its implementation</span>.” *Artificial Intelligence* 53: 125–57. <https://doi.org/10.1016/0004-3702(92)90069-A>.
+
+</div>
+
+<div id="ref-Toniolo2015" class="csl-entry">
+
+Toniolo, Alice, Timothy J. Norman, Anthony Etuk, et al. 2015. “<span class="nocase">Agent Support to Reasoning with Different Types of Evidence in Intelligence Analysis</span>.” *Proceedings of the 14th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2015)*, 781–89. <http://aamas2015.com/en/AAMAS_2015_USB/aamas/p781.pdf>.
+
+</div>
+
+<div id="ref-waltonetal2008" class="csl-entry">
+
+Walton, Douglas N., Chris Reed, and Fabrizio Macagno. 2008. *Argumentation Schemes*. Cambridge University Press, NY.
+
+</div>
+
+<div id="ref-Williams2015" class="csl-entry">
+
+Williams, Matt, Zi Wei Liu, Anthony Hunter, and Fergus Macbeth. 2015. “<span class="nocase">An updated systematic review of lung chemo-radiotherapy using a new evidence aggregation method.</span>” *Lung Cancer (Amsterdam, Netherlands)* 87 (3): 290–95. <https://doi.org/10.1016/j.lungcan.2014.12.004>.
+
+</div>
+
+</div>
+
+================================================================================
+Title: The Fifth International Competition on Knowledge Engineering for Planning and Scheduling: Summary and Trends
+Authors: Lukás Chrpa, Thomas Leo McCluskey, Mauro Vallati, Tiago Vaquero
+Published in: AI Mag. (2017)
+DOI: https://doi.org/10.1609/AIMAG.V38I1.2719
+Version: Author accepted manuscript
+Source: papers/2017-m-fifth-international-competition-knowledge-engineering/paper.md
+================================================================================
+
+> **Author accepted manuscript.** Lukás Chrpa, Thomas Leo McCluskey, Mauro Vallati, Tiago Vaquero. The Fifth International Competition on Knowledge Engineering for Planning and Scheduling: Summary and Trends. AI Mag., 2017.
+> Published version: https://doi.org/10.1609/AIMAG.V38I1.2719
+
+# The Fifth International Competition on Knowledge Engineering for Planning and Scheduling: Summary and Trends
+
+Lukás Chrpa, Thomas Leo McCluskey, Mauro Vallati, Tiago Vaquero
+
+> We review the 2016 International Competition on Knowledge Engineering for Planning and Scheduling (ICKEPS), the fifth in a series of competitions started in 2005. ICKEPS series focuses on promoting the importance of knowledge engineering methods and tools for automated Planning and Scheduling systems.
+
+The International Competition on Knowledge Engineering for Planning and Scheduling has been running since 2005 as a biennial event promoting the development and importance of the use of knowledge engineering methods and techniques within this area. The aim of the competition series is to foster developments in the knowledge-based and domain modelling aspects of Automated Planning, to accelerate knowledge engineering research, to encourage the creation and sharing of prototype tools and software platforms that promise more rapid, accessible, and effective ways to construct reliable and efficient Automated Planning systems.
+
+ICKEPS 2016 aimed specifically (i) to provide an interesting opportunity for researchers and students to experience the challenges of knowledge engineering (ii) to motivate the planning community to create and improve tools and techniques for supporting the main design phases of a planning domain model; (iii) to provide new interesting and challenging models that can be used for testing the performance of state-of-the-art planning engines. In order to achieve the mentioned aims, ICKEPS 2016 focused on on-site modelling of challenging scenarios, performed by small teams.
+
+This article summarises the ICKEPS held in 2016. More information about the competition, including complete scenario descriptions, can be found on the ICKEPS 2016 website.
+
+# Format and Participants
+
+ICKEPS 2016 format included two main stages:
+
+1.  On-site modelling;
+
+2.  Demonstration.
+
+During the on-site modelling stage, each team received a set of scenarios description and had to exploit the available time for generating the corresponding models. Four scenarios were provided: two of them –“Star trek, rescue of Levaq”, and “Roundabout”– requiring temporal constraints, while the other two –“RPG” and “Match-three, Harry!”– requiring classical reasoning, only. Participants were free to select the scenarios to tackle, and had no restrictions on the number and type of tools that can be used. The only constraints were on the available time –six hours were given– and on the maximum size of teams: at most four members.
+
+The day after the on-site modelling, each team had to present, in a 10-minute demonstration, the aspects of the knowledge engineering process they exploited for encoding the scenarios. Specifically, teams were expected to discuss: the division of work among team members, the tools used, key decisions taken during the encoding, and the issues they faced.
+
+Teams were then ranked by a board of judges, which included the following members: Minh Do (NASA, USA), Simone Fratini (ESA, Germany), Ron Petrick (Heriot-Watt University, UK), Patricia Riddle (University of Auckland, New Zealand), and David Smith (NASA, USA). The evaluation process is described in the corresponding section below. Noteworthy, judges were presented during the demonstrations session, and had the opportunity to ask questions and discuss relevant aspects of the knowledge engineering process the teams followed.
+
+ICKEPS 2016 had two tracks: the *PDDL track*, where teams had to generate PDDL models using up to PDDL features introduced in version 3.1, and the *Open track*, where teams can encode models in any other language. However, for the open track, participants were required to provide also a planner able to deal with the selected language. 16 people, divided into six teams, took part in the competition. One team entered the open track, while the remaining five decided to participate in the PDDL track.
+
+Participants were from institutions from Australia, Brazil, Canada, USA, Japan, and United Kingdom. The level of expertise of participants covered various academic ranks, i.e., PhD students, lecturers, research fellows and professors. One team was composed by experts from industry, only.
+
+# Evaluation
+
+The board of judges evaluated each team by considering two main aspects: the exploited knowledge engineering process and the quality of the generated models.
+
+The knowledge engineering process was assessed once for each team, regardless of the number of scenarios the team was able to encode. Three main criteria were taken into account: *team-working*, *method* and *tools*. *Team-working* focused on the degree of cooperation and effective collaboration among team members. In terms of the *method*, effectiveness and systematicity of the knowledge engineering process were assessed. Finally, the innovation and originality of exploited *tools*, and their actual usefulness (i.e., the support their use provided to the process) were evaluated.
+
+In order to assess the quality of the generated models, the organisers provided the judges with the models the teams had submitted along with quantitative and qualitative information about these models. Qualitative information included evaluations about: *correctness*, i.e., if all the requirements were correctly handled; *readability*, i.e., how easy it was to read and understand the model; *generality*, i.e., if the domain model can be re-used on different problem instances; and *originality*, where the use of innovative ways for modelling element or interactions was evaluated. Quantitative information included the following statistics: number of types, number of predicates, number of operators, total number of lines, and the average (maximum) number of parameters, effects and preconditions per operator. Moreover, in the PDDL track, the runtime and quality of solutions generated by 10 well-known planners (5 classical and 5 temporal) were provided to judges. For teams participating in the open track, the corresponding performance of the planner(s) submitted by the participants were provided to judges.
+
+According to the aims of the competition, emphasis was given to good practice in knowledge engineering, with particular regards to the degree of cooperation between the members of each team. For this reason the judges used a 0–100 scale, where up to 45 points could be awarded for the knowledge engineering process, and the remaining 55 points could be assigned according to the number and quality of generated models, as follows: Star Trek, the rescue of Levaq (up to 20 points); Roundabout (up to 15 points); Match-three, Harry! (up to 10 points); and RPG (up to 10 points).
+
+# Results
+
+The board of judges, beside acknowledging the efforts of all the competitors, decided to give the following honourable mentions:
+
+- **Innovative Methodology Award**: Emre Savas and Michael Cashmore. This team generated a complete domain transition graph for the RPG scenario by hand, analysed the graph to remove “bad” states and transitions, and then created a compact and elegant model for the domain.
+
+- **Dilithium Crystal Award**: Sara Bernardini, Maria Fox, and Chiara Piacentini. This team was the only one to produce a working model that correctly captures most of the requirements of the Star Trek scenario, which was the most difficult domain in the competition.
+
+The board of judges awarded as **Overall Winner** the team composed by Nir Lipovetzky and Christian Muise. This team demonstrated a great ability to quickly develop high quality models in multiple scenarios, while utilizing, and at the same time enhancing, model development tools for PDDL.
+
+Given the positive feedback from competitors and judges, we believe that ICKEPS 2016 was a success. It is therefore envisaged that future ICKEPS will exploit a similar format.
+
+# Take-on Message
+
+We have observed that the generated models showed significant differences, even on easier scenarios, where, for instance, the number of operators ranged from two to seven, with remarkable impact on readability and generality. The impact on different planning approaches has to be assessed, in order to advance the state-of-the-art of knowledge engineering.
+
+Worryingly, ICKEPS also highlighted two main issues. Firstly, most teams did not use any tools (except text editors), and thus relied only on their expertise. Secondly, existing tools do not effectively support cooperation: to cope with the growing complexity of planning applications, planning experts have to cooperate and coordinate the knowledge engineering process. Finally, the number of participants of ICKEPS is still not very large, especially when compared with the latest edition of the International Planning Competition (Vallati et al. 2015): this suggests that the planning community underestimates the importance of knowledge engineering, despite of its enormous impact on applicability of domain-independent planning in real-world scenarios.
+
+<div class="thebibliography">
+
+Vallati, M.; Chrpa, L.; Grzes, M.; McCluskey, T. L.; Roberts, M.; and Sanner, S. . The 2014 International Planning Competition: Progress and Trends. 36(3):90–98.
+
+</div>
+
+# Short Bio
+
+**Lukáš Chrpa** is a research fellow at University of Huddersfield. His main research interests are in the area of AI planning, Machine Learning and Knowledge Engineering. He was a co-organiser of the 2014 edition of the International Planning Competition (IPC).
+
+**Thomas L. McCluskey** is a co-leader of the PARK research group of the University of Huddersfield, UK. His research interests include automated plan generation, domain modeling, information extraction, knowledge engineering, machine learning, data mining, requirements validation and formal specification. He co-founded the Knowledge Engineering for Planning and Scheduling competitions. He also co-organised IPC-2014.
+
+**Mauro Vallati** is a senior lecturer at University of Huddersfield, United Kingdom. His main research interest is in AI planning. He was a co-organiser of the 2014 edition of the International Planning Competition.
+
+**Tiago Vaquero** is a postdoctoral fellow at MIT CSAIL and Caltech. His research interests include autonomous systems, automated planning and scheduling, knowledge engineering, robotic space exploration, artificial intelligence and robotics in general. He was a co-organiser of the 2012 edition of the International Competition on Knowledge Engineering for Planning and Scheduling.
+
+<div id="refs" class="references csl-bib-body hanging-indent">
+
+<div id="ref-ipc2014" class="csl-entry">
+
+Vallati, Mauro, Lukáš Chrpa, Marek Grzes, Thomas L McCluskey, Mark Roberts, and Scott Sanner. 2015. “The 2014 International Planning Competition: Progress and Trends.” *AI Magazine* 36 (3): 90–98.
+
+</div>
+
+</div>
