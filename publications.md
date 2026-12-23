@@ -78,17 +78,33 @@ Each paper is available as Markdown (easy to read with AI tools), PDF and BibTeX
 - **In Defence of Good Old-Fashioned Artificial Intelligence Approaches in Intelligent Transportation Systems**. Mauro Vallati, Lukás Chrpa. 26th IEEE International Conference on Intelligent Transportation Systems, ITSC 2023, Bilbao, Spain, September 24-28, 2023. 2023. [Markdown](papers/2023-itsc-defence-good-old-fashioned-artificial/paper.md) · [BibTeX](papers/2023-itsc-defence-good-old-fashioned-artificial/paper.bib) · [DOI](https://doi.org/10.1109/ITSC57777.2023.10422348)
 ### 2022
 
+- **Leveraging Artificial Intelligence for Simulating Traffic Signal Strategies**. Saumya Bhatnagar, Rongge Guo, Keith McCabe, Thomas L. McCluskey, Enrico Scala, Mauro Vallati. 25th IEEE International Conference on Intelligent Transportation Systems, ITSC 2022, Macau, China, October 8-12, 2022. 2022. [Markdown](papers/2022-itsc-leveraging-artificial-intelligence-simulating-traffic/paper.md) · [BibTeX](papers/2022-itsc-leveraging-artificial-intelligence-simulating-traffic/paper.bib) · [DOI](https://doi.org/10.1109/ITSC55140.2022.9922231)
+- **The Power of Reformulation: From Validation to Planning in PDDL+**. Francesco Percassi, Enrico Scala, Mauro Vallati. Proceedings of the Thirty-Second International Conference on Automated Planning and Scheduling, ICAPS 2022, Singapore (virtual), June 13-24, 2022. 2022. [Markdown](papers/2022-icaps-power-reformulation-validation-planning-pddl/paper.md) · [BibTeX](papers/2022-icaps-power-reformulation-validation-planning-pddl/paper.bib)
+- **Knowledge Reformulation and Deception as a Defense Against Automated Cyber Adversaries**. Ron Alford, Lukás Chrpa, Mauro Vallati, Andy Applebaum. Proceedings of the Thirty-Fifth International Florida Artificial Intelligence Research Society Conference, FLAIRS 2022, Hutchinson Island, Jensen Beach, Florida, USA, May 15-18, 2022. 2022. [Markdown](papers/2022-flairs-knowledge-reformulation-deception-defense-against/paper.md) · [BibTeX](papers/2022-flairs-knowledge-reformulation-deception-defense-against/paper.bib) · [DOI](https://doi.org/10.32473/FLAIRS.V35I.130675)
 - **Verification of Numeric Planning Problems Through Domain Dynamic Consistency**. Enrico Scala, Thomas L. McCluskey, Mauro Vallati. AIxIA 2022 - Advances in Artificial Intelligence - XXIst International Conference of the Italian Association for Artificial Intelligence, AIxIA 2022, Udine, Italy, November 28 - December 2, 2022, Proceedings. 2022. [Markdown](papers/2022-aaaixici-verification-numeric-planning-problems-through/paper.md) · [BibTeX](papers/2022-aaaixici-verification-numeric-planning-problems-through/paper.bib) · [DOI](https://doi.org/10.1007/978-3-031-27181-6\_12)
 ### 2021
 
+- **A Sound (But Incomplete) Polynomial Translation from Discretised PDDL+ to Numeric Planning**. Francesco Percassi, Enrico Scala, Mauro Vallati. AIxIA 2021 - Advances in Artificial Intelligence - 20th International Conference of the Italian Association for Artificial Intelligence, Virtual Event, December 1-3, 2021, Revised Selected Papers. 2021. [Markdown](papers/2021-aaaiicia-sound-but-incomplete-polynomial-translation/paper.md) · [BibTeX](papers/2021-aaaiicia-sound-but-incomplete-polynomial-translation/paper.bib) · [DOI](https://doi.org/10.1007/978-3-031-08421-8\_2)
 - **In-Station Train Dispatching: A PDDL+ Planning Approach**. Matteo Cardellini, Marco Maratea, Mauro Vallati, Gianluca Boleto, Luca Oneto. Proceedings of the Thirty-First International Conference on Automated Planning and Scheduling, ICAPS 2021, Guangzhou, China (virtual), August 2-13, 2021. 2021. [Markdown](papers/2021-icaps-station-train-dispatching-pddl-planning/paper.md) · [BibTeX](papers/2021-icaps-station-train-dispatching-pddl-planning/paper.bib)
 - **A Quality Framework for Automated Planning Knowledge Models**. Mauro Vallati, Thomas Leo McCluskey. Proceedings of the 13th International Conference on Agents and Artificial Intelligence, ICAART 2021, Volume 2, Online Streaming, February 4-6, 2021. 2021. [Markdown](papers/2021-icaart-quality-framework-automated-planning-knowledge/paper.md) · [BibTeX](papers/2021-icaart-quality-framework-automated-planning-knowledge/paper.bib) · [DOI](https://doi.org/10.5220/0010216806350644)
+### 2020
+
+- **Generating and Exploiting Cost Predictions in Heuristic State-Space Planning**. Francesco Percassi, Alfonso Emilio Gerevini, Enrico Scala, Ivan Serina, Mauro Vallati. Proceedings of the Thirtieth International Conference on Automated Planning and Scheduling, Nancy, France, October 26-30, 2020. 2020. [Markdown](papers/2020-ticapsnf-generating-exploiting-cost-predictions-heuristic/paper.md) · [BibTeX](papers/2020-ticapsnf-generating-exploiting-cost-predictions-heuristic/paper.bib)
+
 ### 2019
 
 - **On the Robustness of Domain-Independent Planning Engines: The Impact of Poorly-Engineered Knowledge**. Mauro Vallati, Lukás Chrpa. Proceedings of the 10th International Conference on Knowledge Capture, K-CAP 2019, Marina Del Rey, CA, USA, November 19-21, 2019. 2019. [Markdown](papers/2019-k-cap-robustness-domain-independent-planning-engines/paper.md) · [BibTeX](papers/2019-k-cap-robustness-domain-independent-planning-engines/paper.bib) · [DOI](https://doi.org/10.1145/3360901.3364416)
+### 2018
+
+- **A General Approach for Configuring PDDL Problem Models**. Mauro Vallati, Ivan Serina. Proceedings of the Twenty-Eighth International Conference on Automated Planning and Scheduling, ICAPS 2018, Delft, The Netherlands, June 24-29, 2018. 2018. [Markdown](papers/2018-icaps-general-approach-configuring-pddl-problem/paper.md) · [BibTeX](papers/2018-icaps-general-approach-configuring-pddl-problem/paper.bib)
+
 ### 2017
 
 - **Embedding Automated Planning within Urban Traffic Management Operations**. Thomas Leo McCluskey, Mauro Vallati. Proceedings of the Twenty-Seventh International Conference on Automated Planning and Scheduling, ICAPS 2017, Pittsburgh, Pennsylvania, USA, June 18-23, 2017. 2017. [Markdown](papers/2017-icaps-embedding-automated-planning-within-urban/paper.md) · [BibTeX](papers/2017-icaps-embedding-automated-planning-within-urban/paper.bib)
+### 2013
+
+- **Exploring Knowledge Engineering Strategies in Designing and Modelling a Road Traffic Accident Management Domain**. Mohammad Munshi Shahin Shah, Lukás Chrpa, Diane E. Kitchin, Thomas Leo McCluskey, Mauro Vallati. IJCAI 2013, Proceedings of the 23rd International Joint Conference on Artificial Intelligence, Beijing, China, August 3-9, 2013. 2013. [Markdown](papers/2013-ijcai-exploring-knowledge-engineering-strategies-designing/paper.md) · [BibTeX](papers/2013-ijcai-exploring-knowledge-engineering-strategies-designing/paper.bib)
+
 
 ## Books
 
