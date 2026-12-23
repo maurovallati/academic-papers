@@ -11,11 +11,17 @@ Each paper is available as Markdown (easy to read with AI tools), PDF and BibTeX
 - **Impacts of Increasing Autonomous Vehicle Penetration on Urban Traffic Performance: A Multi-City Simulation Study**. C. Wellens-Miles, S. Parkinson, M. Vallati. Smart Cities. 2026. [Markdown](papers/2026-sc-impacts-increasing-autonomous-vehicle-penetration/paper.md) · [BibTeX](papers/2026-sc-impacts-increasing-autonomous-vehicle-penetration/paper.bib)
 - **Cyberattack impacts and mitigation tradeoff in CAV-based fixed-route and demand-responsive transit systems**. Rongge Guo, Mauro Vallati, Simon Parkinson, Jihui Ma. Reliab. Eng. Syst. Saf.. 2026. [Markdown](papers/2026-ress-cyberattack-impacts-mitigation-tradeoff-cav/paper.md) · [BibTeX](papers/2026-ress-cyberattack-impacts-mitigation-tradeoff-cav/paper.bib) · [DOI](https://doi.org/10.1016/J.RESS.2026.112352)
 - **Similarity of planning domain models via answer set programming**. Lukás Chrpa, Carmine Dodaro, Marco Maratea, Marco Mochi, Mauro Vallati. Artif. Intell.. 2026. [Markdown](papers/2026-ai-similarity-planning-domain-models-answer/paper.md) · [BibTeX](papers/2026-ai-similarity-planning-domain-models-answer/paper.bib) · [DOI](https://doi.org/10.1016/J.ARTINT.2026.104620)
+### 2024
+
+- **Optimising Dynamic Traffic Distribution for Urban Networks with Answer Set Programming**. Matteo Cardellini, Carmine Dodaro, Marco Maratea, Mauro Vallati. Theory Pract. Log. Program.. 2024. [Markdown](papers/2024-tplp-optimising-dynamic-traffic-distribution-urban/paper.md) · [BibTeX](papers/2024-tplp-optimising-dynamic-traffic-distribution-urban/paper.bib) · [DOI](https://doi.org/10.1017/S1471068424000309)
+
 ### 2023
 
+- **A Practical Approach to Discretised PDDL+ Problems by Translation to Numeric Planning**. Francesco Percassi, Enrico Scala, Mauro Vallati. J. Artif. Intell. Res.. 2023. [Markdown](papers/2023-jair-practical-approach-discretised-pddl-problems/paper.md) · [PDF](papers/2023-jair-practical-approach-discretised-pddl-problems/paper.pdf) · [BibTeX](papers/2023-jair-practical-approach-discretised-pddl-problems/paper.bib) · [DOI](https://doi.org/10.1613/JAIR.1.13904)
 - **Reformulation techniques for automated planning: a systematic review**. Diaeddin Alarnaouti, George Baryannis, Mauro Vallati. Knowl. Eng. Rev.. 2023. [Markdown](papers/2023-ker-reformulation-techniques-automated-planning-systematic/paper.md) · [BibTeX](papers/2023-ker-reformulation-techniques-automated-planning-systematic/paper.bib) · [DOI](https://doi.org/10.1017/S0269888923000097)
 ### 2022
 
+- **Leveraging process mining for modeling progression trajectories in amyotrophic lateral sclerosis**. Erica Tavazzi, Roberto Gatta, Mauro Vallati, Stefano Cotti Piccinelli, Massimiliano Filosto, Alessandro Padovani, Maurizio Castellano, Barbara Di Camillo. BMC Medical Informatics Decis. Mak.. 2022. [Markdown](papers/2022-bmc-leveraging-process-mining-modeling-progression/paper.md) · [BibTeX](papers/2022-bmc-leveraging-process-mining-modeling-progression/paper.bib) · [DOI](https://doi.org/10.1186/S12911-023-02113-7)
 - **Planning with Critical Section Macros: Theory and Practice**. Lukás Chrpa, Mauro Vallati. J. Artif. Intell. Res.. 2022. [Markdown](papers/2022-jair-planning-critical-section-macros-theory/paper.md) · [BibTeX](papers/2022-jair-planning-critical-section-macros-theory/paper.bib) · [DOI](https://doi.org/10.1613/JAIR.1.13269)
 ### 2021
 
